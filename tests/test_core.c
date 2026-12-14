@@ -263,5 +263,56 @@ int main(void)
         }
         (void)missing_id;
     }
+    {
+        const uint8_t input_id[ZBTC_TX_ID_SIZE] = {0x61U};
+        const uint8_t collision_id[ZBTC_TX_ID_SIZE] = {0x62U};
+        const uint8_t new_id[ZBTC_TX_ID_SIZE] = {0x62U};
+        const uint8_t script[] = {0x51U};
+        zbtc_utxo_entry storage[2];
+        zbtc_utxo_set set;
+        size_t position = 0U;
+        const zbtc_tx_input inputs[1] = {{{0x61U}, 0U}};
+        const zbtc_tx_output outputs[1] = {
+            {UINT64_C(30000000), {script, sizeof(script)}}
+        };
+        const zbtc_transaction collision_spend = {
+            1U, inputs, 1U, outputs, 1U, 0U
+        };
+
+        assert(zbtc_utxo_set_init(&set, storage, 2U));
+        assert(zbtc_utxo_set_add(&set, input_id, 0U, UINT64_C(40000000)));
+        assert(zbtc_utxo_set_add(&set, collision_id, 0U, UINT64_C(10000000)));
+        assert(!zbtc_utxo_apply_transaction(&set, &collision_spend, new_id));
+        assert(set.count == 2U);
+        assert(zbtc_utxo_set_find(&set, input_id, 0U, &position));
+        assert(set.entries[position].amount == UINT64_C(40000000));
+        assert(zbtc_utxo_set_find(&set, collision_id, 0U, &position));
+        assert(set.entries[position].amount == UINT64_C(10000000));
+    }
+
+    {
+        const uint8_t input_id[ZBTC_TX_ID_SIZE] = {0x71U};
+        const uint8_t new_id[ZBTC_TX_ID_SIZE] = {0x72U};
+        const uint8_t script[] = {0x51U};
+        zbtc_utxo_entry storage[1];
+        zbtc_utxo_set set;
+        size_t position = 0U;
+        const zbtc_tx_input inputs[1] = {{{0x71U}, 0U}};
+        const zbtc_tx_output outputs[2] = {
+            {UINT64_C(10000000), {script, sizeof(script)}},
+            {UINT64_C(10000000), {script, sizeof(script)}}
+        };
+        const zbtc_transaction capacity_spend = {
+            1U, inputs, 1U, outputs, 2U, 0U
+        };
+
+        assert(zbtc_utxo_set_init(&set, storage, 1U));
+        assert(zbtc_utxo_set_add(&set, input_id, 0U, UINT64_C(30000000)));
+        assert(!zbtc_utxo_apply_transaction(&set, &capacity_spend, new_id));
+        assert(set.count == 1U);
+        assert(zbtc_utxo_set_find(&set, input_id, 0U, &position));
+        assert(set.entries[position].amount == UINT64_C(30000000));
+    }
+
     return 0;
 }
