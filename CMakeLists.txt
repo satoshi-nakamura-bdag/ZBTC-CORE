@@ -17,6 +17,7 @@ add_library(zbtc_core
     src/bitcoin/auxpow.c
     src/block/header.c
     src/chain/block_index.c
+    src/chain/chainwork.c
     src/block/block.c
     src/block/pow.c
     src/block/merkle.c
@@ -72,6 +73,10 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-block-index-tests tests/unit/test_block_index.c)
     target_link_libraries(zbtc-block-index-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-block-index-tests COMMAND zbtc-block-index-tests)
+
+    add_executable(zbtc-chainwork-tests tests/unit/test_chainwork.c)
+    target_link_libraries(zbtc-chainwork-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-chainwork-tests COMMAND zbtc-chainwork-tests)
 
     add_executable(zbtc-block-header-tests tests/unit/test_block_header.c)
     target_link_libraries(zbtc-block-header-tests PRIVATE zbtc_core)
