@@ -12,7 +12,13 @@ int main(void)
     uint8_t restored[ZBTC_WALLET_SEED_SIZE];
     uint8_t encoded[ZBTC_WALLET_KEYSTORE_SIZE];
     uint8_t tampered[ZBTC_WALLET_KEYSTORE_SIZE];
+    uint8_t generated_a[ZBTC_WALLET_SEED_SIZE];
+    uint8_t generated_b[ZBTC_WALLET_SEED_SIZE];
     size_t i;
+
+    assert(zbtc_wallet_generate_seed(generated_a));
+    assert(zbtc_wallet_generate_seed(generated_b));
+    assert(memcmp(generated_a, generated_b, sizeof(generated_a)) != 0);
 
     for (i = 0U; i < sizeof(seed); ++i) {
         seed[i] = (uint8_t)i;
