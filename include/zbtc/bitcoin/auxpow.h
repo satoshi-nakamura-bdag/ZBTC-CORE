@@ -9,6 +9,43 @@
 #include "zbtc/pow/target.h"
 
 #define ZBTC_AUXPOW_PARENT_HEADER_SIZE 80U
+#define ZBTC_AUXPOW_COMMITMENT_MARKER_SIZE 4U
+#define ZBTC_AUXPOW_CHAIN_ROOT_SIZE 32U
+
+typedef struct zbtc_auxpow_commitment {
+    uint8_t chain_root[ZBTC_AUXPOW_CHAIN_ROOT_SIZE];
+    uint32_t tree_size;
+    uint32_t nonce;
+} zbtc_auxpow_commitment;
+
+/*
+ * Parse one caller-selected four-byte merged-mining marker from a coinbase
+ * scriptSig. The marker must occur exactly once and be followed by the
+ * 32-byte chain root, tree size, and nonce, all with little-endian integers.
+ * No marker value is selected by this generic parser.
+ */
+bool zbtc_auxpow_commitment_parse(
+    const uint8_t *script_sig,
+    size_t script_sig_length,
+    const uint8_t marker[ZBTC_AUXPOW_COMMITMENT_MARKER_SIZE],
+    zbtc_auxpow_commitment *commitment);
+
+/*
+ * Calculate the Namecoin-reference LCG slot with 64-bit intermediates.
+ * This is an explicitly parameterized primitive, not an adopted ZBTC rule.
+ */
+bool zbtc_auxpow_chain_slot(
+    uint32_t nonce,
+    uint32_t chain_id,
+    uint8_t branch_height,
+    uint32_t *slot);
+
+/* Check tree size and the supplied leaf index against a caller-selected slot rule. */
+bool zbtc_auxpow_commitment_matches_slot(
+    const zbtc_auxpow_commitment *commitment,
+    uint32_t chain_id,
+    uint8_t branch_height,
+    uint32_t leaf_index);
 
 /*
  * Verify the two Merkle paths used by a merged-mining proof.
