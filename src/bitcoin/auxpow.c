@@ -72,7 +72,7 @@ bool zbtc_auxpow_chain_slot(
     uint64_t modulus;
     uint64_t value;
 
-    if (slot == NULL || branch_height > 31U) {
+    if (slot == NULL || branch_height > 30U) {
         return false;
     }
 
@@ -95,7 +95,7 @@ bool zbtc_auxpow_commitment_matches_slot(
     uint32_t expected_slot;
     uint64_t expected_tree_size;
 
-    if (commitment == NULL || branch_height > 31U) {
+    if (commitment == NULL || branch_height > 30U) {
         return false;
     }
 
