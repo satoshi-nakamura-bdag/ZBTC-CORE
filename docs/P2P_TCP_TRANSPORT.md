@@ -6,6 +6,9 @@ complete-frame writes, and complete-frame reads with monotonic I/O deadlines.
 
 ## API
 
+- `zbtc_p2p_tcp_listen(bind_host, port, backlog)` binds a bounded inbound listener; a null host listens on all interfaces and port zero requests an ephemeral port. Backlog is restricted to 1..128.
+- `zbtc_p2p_tcp_accept(listener_fd, timeout_ms)` accepts one inbound peer with a monotonic deadline.
+
 - `zbtc_p2p_tcp_connect(host, port, timeout_ms)` opens an outbound TCP socket.
 - `zbtc_p2p_tcp_send_frame(...)` encodes and sends one bounded frame.
 - `zbtc_p2p_tcp_receive_frame(...)` reads and validates the fixed frame header
