@@ -46,6 +46,13 @@ bool zbtc_transaction_serialize(
  * Scratch buffers may be partially written on failure; transaction and consumed
  * are only updated after complete validation succeeds.
  */
+/* Draft identifier: SHA-256d of the current draft serialization. */
+bool zbtc_transaction_id(
+    const zbtc_transaction *transaction,
+    uint8_t *serialized_scratch,
+    size_t scratch_capacity,
+    uint8_t transaction_id[ZBTC_TX_ID_SIZE]);
+
 bool zbtc_transaction_deserialize(
     const uint8_t *encoded,
     size_t encoded_length,
