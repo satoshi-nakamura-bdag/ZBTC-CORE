@@ -10,6 +10,7 @@ Consensus is not complete. The repository contains tested consensus-related prim
 - 80-byte block-header serialization, deserialization, and hashing.
 - Canonical compact-target decoding/encoding and target-limit comparison.
 - Context-free header proof-of-work check: compact target validity, configured PoW limit, and SHA-256d hash comparison.
+- Bounded CPU nonce scanning over caller-supplied header and target; this is not a block-template or mining service.
 - Merkle root and branch verification, including mutation detection.
 - Block transaction commitment checks against the header Merkle root.
 - Bitcoin coinbase parsing and partial AuxPoW Merkle/commitment helpers.
