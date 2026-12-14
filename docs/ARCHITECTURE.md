@@ -2,7 +2,7 @@
 
 ## Status
 
-This document describes the intended architecture. It is not evidence that the listed modules are implemented.
+This document describes the intended architecture and distinguishes implemented foundations from incomplete modules. A listed module is not complete merely because its interface or draft implementation exists.
 
 ## Purpose and boundary
 
@@ -12,22 +12,22 @@ The architecture is an independent C17 Layer 1 blockchain. Every component must 
 
 The consensus core must not depend on user-interface code or external services.
 
-## Planned modules
+## Modules and implementation status
 
-- **base:** fixed-width types, errors, checked arithmetic, byte buffers, and bounded readers/writers.
-- **crypto:** adapters to reviewed cryptographic libraries; no home-grown production primitives.
-- **serialization:** canonical, versioned encodings with strict size limits.
-- **transaction:** payment parsing, identifiers, signatures, and validation.
-- **ledger:** UTXO state, spend tracking, and deterministic monetary state transitions.
-- **block:** headers, blocks, merkle commitments, and contextual validation.
-- **pow:** SHA-256d work calculation and target checks.
-- **difficulty:** ASERT calculation with a specified anchor and consensus-safe integer arithmetic.
-- **auxpow:** parent-chain proof and merged-mining commitment validation.
-- **chain:** chain selection, reorganization, and persistent chain state.
-- **p2p:** peer discovery, message framing, synchronization, and peer limits.
-- **wallet:** self-custody, payment construction, backup, and recovery.
-- **privacy:** separately reviewed shielded-payment and wallet components.
-- **zbtc-q:** cryptographic agility and post-quantum migration support.
+- **base:** errors, checked arithmetic, byte buffers, and bounded readers/writers are implemented.
+- **crypto:** OpenSSL SHA-256d adapter and encrypted wallet-seed keystore are implemented; signing/key derivation are not complete.
+- **serialization:** canonical bounded primitives and draft transaction serialization are implemented; final consensus encoding remains open.
+- **transaction:** draft transaction parsing, identifiers, and value bounds are implemented; signatures and script validation are not.
+- **ledger:** in-memory UTXO accounting and a checksummed canonical snapshot codec are implemented; durable storage, atomic block application, and reorg recovery are not.
+- **block:** header codec, Merkle commitments/branches, transaction commitment checks, and a context-free PoW check are implemented; contextual block validation is not.
+- **pow:** SHA-256d target checking is implemented; the miner and full mining lifecycle are not.
+- **difficulty:** ASERT calculation and QA vectors exist; consensus parameters and network simulation are pending.
+- **auxpow:** coinbase parsing and proof/commitment primitives exist; end-to-end block attachment validation and frozen parameters are pending.
+- **chain:** chain selection, reorganization, and persistent chain state are not implemented.
+- **p2p:** bounded transport frame encoding/decoding is implemented; handshake, peer management, discovery, and synchronization are not.
+- **wallet:** encrypted seed storage is implemented; key derivation, signing, address formats, transaction construction, backup/recovery, and user interfaces are not.
+- **privacy:** shielded-payment design research only; no production shielded transaction implementation.
+- **zbtc-q:** cryptographic-agility and post-quantum migration research only; no claim of current quantum resistance.
 
 Node control interfaces, command-line tools, and block-explorer views are supporting interfaces for operating and independently verifying the money network. They are not separate platform objectives.
 
@@ -37,7 +37,7 @@ Every consensus decision must be deterministic and reproducible from protocol in
 
 ## Storage and recovery
 
-Persistent formats must be versioned, checksummed where appropriate, bounded, and recoverable after interrupted writes. Database or storage-engine selection remains open until requirements and failure testing are complete.
+Persistent formats must be versioned, checksummed where appropriate, bounded, and recoverable after interrupted writes. The UTXO snapshot codec is a serialization primitive; it is not yet a complete durable database or crash-recovery system. Database or storage-engine selection remains open until requirements and failure testing are complete.
 
 ## Platform strategy
 
