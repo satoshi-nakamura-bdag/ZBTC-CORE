@@ -60,21 +60,6 @@ static bool append(uint8_t *dst, size_t cap, size_t *used,
     return true;
 }
 
-static bool skip_vector(cursor *c, uint64_t count, size_t max_count,
-                        size_t max_item)
-{
-    uint64_t i;
-    const uint8_t *ignored;
-    if (count > (uint64_t)max_count) return false;
-    for (i = 0U; i < count; ++i) {
-        uint64_t n;
-        if (!compact_size(c, &n, NULL) || n > (uint64_t)max_item ||
-            n > (uint64_t)(c->length - c->offset) ||
-            !take(c, (size_t)n, &ignored)) return false;
-    }
-    return true;
-}
-
 bool zbtc_bitcoin_coinbase_txid(
     const uint8_t *raw, size_t raw_length, uint8_t *scratch,
     size_t scratch_capacity, uint8_t txid[32])
@@ -82,7 +67,7 @@ bool zbtc_bitcoin_coinbase_txid(
     cursor c;
     const uint8_t *p;
     uint64_t input_count, output_count, script_length;
-    uint64_t i, witness_count, total_value = 0U;
+    uint64_t i, witness_count, witness_item_length, total_value = 0U;
     size_t stripped_length = 0U, count_size;
     bool has_witness = false;
 
@@ -152,10 +137,10 @@ bool zbtc_bitcoin_coinbase_txid(
     }
 
     if (has_witness) {
-        if (!compact_size(&c, &witness_count, NULL) || witness_count > 100000U)
-            return false;
-        if (!skip_vector(&c, witness_count, 100000U, ZBTC_BITCOIN_TX_MAX_SIZE))
-            return false;
+        if (!compact_size(&c, &witness_count, NULL) || witness_count != 1U ||
+            !compact_size(&c, &witness_item_length, NULL) ||
+            witness_item_length != 32U ||
+            !take(&c, 32U, &p)) return false;
     }
 
     if (!take(&c, 4U, &p) ||
