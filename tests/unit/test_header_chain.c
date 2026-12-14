@@ -26,11 +26,13 @@ int main(void)
     zbtc_block_header genesis = {0};
     zbtc_block_header first_child = {0};
     zbtc_block_header competing_child = {0};
+    zbtc_block_header higher_work_child = {0};
     zbtc_block_index_entry tip;
     uint8_t pow_limit[ZBTC_POW_TARGET_SIZE];
     uint8_t genesis_hash[ZBTC_BLOCK_INDEX_HASH_SIZE];
     uint8_t first_hash[ZBTC_BLOCK_INDEX_HASH_SIZE];
     uint8_t competing_hash[ZBTC_BLOCK_INDEX_HASH_SIZE];
+    uint8_t higher_work_hash[ZBTC_BLOCK_INDEX_HASH_SIZE];
     uint8_t accepted_hash[ZBTC_BLOCK_INDEX_HASH_SIZE];
     uint8_t invalid_limit[ZBTC_POW_TARGET_SIZE] = {0};
 
@@ -76,11 +78,21 @@ int main(void)
     assert(memcmp(tip.block_hash, first_hash, 32U) == 0 ||
            memcmp(tip.block_hash, competing_hash, 32U) == 0);
 
+    higher_work_child = first_child;
+    higher_work_child.timestamp = 103U;
+    higher_work_child.compact_target = UINT32_C(0x1f7fffff);
+    mine_header(&higher_work_child, pow_limit);
+    assert(zbtc_header_chain_accept(
+        &chain, &higher_work_child, pow_limit, higher_work_hash));
+    assert(zbtc_header_chain_get_tip(&chain, &tip));
+    assert(tip.height == 1U);
+    assert(memcmp(tip.block_hash, higher_work_hash, 32U) == 0);
+
     assert(!zbtc_header_chain_accept(
         &chain, &genesis, pow_limit, accepted_hash));
     assert(!zbtc_header_chain_accept(
         &chain, &first_child, invalid_limit, accepted_hash));
-    assert(chain.index.count == 3U);
+    assert(chain.index.count == 4U);
 
     return 0;
 }
