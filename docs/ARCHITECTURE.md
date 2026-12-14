@@ -23,7 +23,7 @@ The consensus core must not depend on user-interface code or external services.
 - **pow:** SHA-256d target checking and a bounded synchronous CPU nonce scanner are implemented; block-template construction and the full mining lifecycle are not.
 - **difficulty:** ASERT calculation and QA vectors exist; consensus parameters and network simulation are pending.
 - **auxpow:** coinbase parsing and proof/commitment primitives exist; end-to-end block attachment validation and frozen parameters are pending.
-- **chain:** chain selection, reorganization, and persistent chain state are not implemented.
+- **chain:** an in-memory connected-header index now records parent links, heights, timestamps, compact targets, and competing branches; consensus validation, cumulative-work fork choice, active-chain selection, reorganization, and persistent chain state are not implemented.
 - **p2p:** bounded transport frame encoding/decoding is implemented; handshake, peer management, discovery, and synchronization are not.
 - **wallet:** encrypted seed storage is implemented; key derivation, signing, address formats, transaction construction, backup/recovery, and user interfaces are not.
 - **privacy:** shielded-payment design research only; no production shielded transaction implementation.
@@ -37,7 +37,7 @@ Every consensus decision must be deterministic and reproducible from protocol in
 
 ## Storage and recovery
 
-Persistent formats must be versioned, checksummed where appropriate, bounded, and recoverable after interrupted writes. The UTXO snapshot codec is a serialization primitive; it is not yet a complete durable database or crash-recovery system. Database or storage-engine selection remains open until requirements and failure testing are complete.
+Persistent formats must be versioned, checksummed where appropriate, bounded, and recoverable after interrupted writes. The connected-header index and UTXO snapshot codec are in-memory/serialization foundations; neither is a complete durable database or crash-recovery system. Database or storage-engine selection remains open until requirements and failure testing are complete.
 
 ## Platform strategy
 

@@ -16,7 +16,7 @@ Consensus is not complete. The repository contains tested consensus-related prim
 - Bitcoin coinbase parsing and partial AuxPoW Merkle/commitment helpers.
 - Integer ASERT calculation with imported upstream QA vectors.
 
-These are component-level checks. They do not collectively implement contextual consensus or chain validation.
+The in-memory block index records connected headers and retains competing branches, but does not calculate cumulative work or choose an active chain. These are component-level checks. They do not collectively implement contextual consensus or chain validation.
 
 ## Design direction
 
