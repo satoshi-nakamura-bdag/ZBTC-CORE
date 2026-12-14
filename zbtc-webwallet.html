@@ -49,11 +49,16 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
     <button class="action" type="button" id="connectButton" data-en="Connect" data-ar="اتصال">Connect</button>
    </div>
    <section class="card activity" id="connectionPanel" style="margin-top:15px">
-    <h2 data-en="ZBTC peer-to-peer network" data-ar="شبكة ZBTC اللامركزية">ZBTC peer-to-peer network</h2>
-    <p class="sub" data-en="Direct browser peer connectivity is not available yet. The node TCP transport exists, but browser-compatible WebSocket transport, peer discovery and live bootstrap peers are not deployed." data-ar="الاتصال المباشر من المتصفح غير متاح بعد. توجد طبقة TCP للعقد، لكن نقل WebSocket المتوافق مع المتصفح واكتشاف الأقران وعقد الانضمام لم تُنشر بعد.">Direct browser peer connectivity is not available yet. The node TCP transport exists, but browser-compatible WebSocket transport, peer discovery and live bootstrap peers are not deployed.</p>
-    <div class="rowline"><span data-en="Network transport" data-ar="نقل الشبكة">Network transport</span><strong data-en="Not deployed" data-ar="غير منشور">Not deployed</strong></div>
-    <div class="rowline"><span data-en="Peer discovery" data-ar="اكتشاف الأقران">Peer discovery</span><strong data-en="Pending" data-ar="قيد التنفيذ">Pending</strong></div>
-    <p id="connectionResult" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;color:var(--muted)" data-en="No node URL is required in this wallet preview." data-ar="لا يتطلب هذا الإصدار إدخال عنوان عقدة يدويًا.">No node URL is required in this wallet preview.</p>
+    <h2 data-en="Connect to ZBTC test node" data-ar="الاتصال بعقدة ZBTC التجريبية">Connect to ZBTC test node</h2>
+    <p class="sub" data-en="Enter the HTTPS health endpoint of your ZBTC node. For local Android/Termux testing, use the loopback endpoint shown below. This verifies node reachability only; it is not a P2P or wallet connection." data-ar="أدخل عنوان فحص الحالة HTTPS لعقدة ZBTC. لاختبار Termux محلياً استخدم العنوان أدناه. هذا يفحص الوصول إلى الخدمة فقط وليس اتصال P2P أو اتصال محفظة.">Enter the HTTPS health endpoint of your ZBTC node. This verifies reachability only; it is not a P2P or wallet connection.</p>
+    <label class="label" for="nodeEndpoint" style="display:block;margin:15px 0 8px" data-en="Node health endpoint" data-ar="عنوان فحص العقدة">Node health endpoint</label>
+    <input id="nodeEndpoint" type="url" inputmode="url" autocomplete="url" value="http://127.0.0.1:18444/health" placeholder="https://your-node.example/health" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b0d11;color:var(--text)">
+    <button class="action primary" id="probeNodeButton" type="button" style="width:100%;margin-top:10px" data-en="Check node connection" data-ar="فحص اتصال العقدة">Check node connection</button>
+    <div class="rowline"><span data-en="Health service" data-ar="خدمة الحالة">Health service</span><strong id="networkStatus">Disconnected</strong></div>
+    
+    
+    <p id="connectionResult" role="status" aria-live="polite" style="margin-top:12px;min-height:36px;color:var(--muted)" data-en="No connection has been verified." data-ar="لم يتم التحقق من أي اتصال بعد.">No connection has been verified.</p>
+    <p class="sub" style="margin-top:12px" data-en="Direct browser P2P, peer discovery, balances and transaction broadcast are not implemented. Never treat a health response as proof of a live blockchain." data-ar="اتصال P2P المباشر واكتشاف الأقران والأرصدة وبث المعاملات غير منفذة. لا تعتبر استجابة الحالة دليلاً على وجود بلوكشين عامل.">Direct browser P2P, peer discovery, balances and transaction broadcast are not implemented.</p>
    </section>
    <section class="card activity">
     <h2 data-en="Recent activity" data-ar="النشاط الأخير">Recent activity</h2>
@@ -63,7 +68,7 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
   <aside class="card side">
    <h2 data-en="Wallet status" data-ar="حالة المحفظة">Wallet status</h2>
    <div class="rowline"><span data-en="Wallet" data-ar="المحفظة">Wallet</span><strong data-en="Not created" data-ar="لم تُنشأ">Not created</strong></div>
-   <div class="rowline"><span data-en="Network" data-ar="الشبكة">Network</span><strong id="networkStatus">Offline</strong></div>
+   
    <div class="rowline"><span data-en="Node height" data-ar="ارتفاع السلسلة">Node height</span><strong id="nodeHeight">—</strong></div>
    <div class="rowline"><span data-en="Chain state" data-ar="حالة السلسلة">Chain state</span><strong id="chainState">Unknown</strong></div>
    <div class="rowline"><span data-en="Security" data-ar="الأمان">Security</span><strong data-en="Wallet integration pending" data-ar="دمج المحفظة قيد التنفيذ">Wallet integration pending</strong></div>
@@ -143,7 +148,7 @@ async function deriveEncryptionKey(passphrase,salt){
 }
 function downloadBackup(json){
  const blob=new Blob([JSON.stringify(json,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="zbtc-wallet-backup.json";link.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="zbtc-wallet-backup.json";link.style.display="none";document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 async function createWallet(passphrase){
  if(!globalThis.crypto||!crypto.subtle||!crypto.getRandomValues)throw new Error("crypto");
@@ -189,13 +194,49 @@ submitButton.addEventListener("click",async()=>{
   document.querySelector(".amount").innerHTML="— <span style='font-size:.48em;letter-spacing:0'>ZBTC</span>";
   document.querySelector(".pill").textContent="KEYPAIR READY · NO FUNDS";
   document.querySelector('.rowline strong[data-en="Not created"]').textContent=language==="ar"?"تم تحميل المفاتيح":"Keypair loaded";
-  document.getElementById("connectionResult").textContent=t().network;
-  document.getElementById("modalText").textContent=walletMode==="create"?t().created:t().restored;
+  document.getElementById("connectionResult").textContent=walletMode==="create"?t().created:t().restored;
   document.getElementById("modalText").textContent=walletMode==="create"?t().created:t().restored;
   modalTitle.textContent=language==="ar"?"تم تجهيز المفاتيح":"Keypair ready";
  }catch(error){modalStatus.textContent=error.message==="crypto"?t().noCrypto:t().failed;}
  finally{submitButton.disabled=false;passInput.value="";confirmInput.value="";}
 });
+async function checkNode(){
+ const endpointInput=document.getElementById("nodeEndpoint");
+ const result=document.getElementById("connectionResult");
+ const status=document.getElementById("networkStatus");
+ const height=document.getElementById("nodeHeight");
+ const chain=document.getElementById("chainState");
+ const button=document.getElementById("probeNodeButton");
+ let endpoint;
+ try{
+  endpoint=new URL(endpointInput.value.trim());
+  if(!["http:","https:"].includes(endpoint.protocol))throw new Error("scheme");
+  if(location.protocol==="https:"&&endpoint.protocol==="http:"&&!["localhost","127.0.0.1","[::1]"].includes(endpoint.hostname))throw new Error("https");
+  if(!endpoint.pathname.endsWith("/health"))throw new Error("path");
+ }catch{
+  result.textContent=language==="ar"?"أدخل عنواناً صالحاً ينتهي بـ /health. يجب استخدام HTTPS للعقد البعيدة.":"Enter a valid URL ending in /health. Remote nodes must use HTTPS.";
+  return;
+ }
+ button.disabled=true;button.textContent=language==="ar"?"جارٍ فحص العقدة…":"Checking node…";
+ status.textContent=language==="ar"?"جارٍ الاتصال":"Checking";result.textContent="";
+ height.textContent="—";chain.textContent="Unknown";
+ const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),7000);
+ try{
+  const response=await fetch(endpoint.href,{method:"GET",headers:{Accept:"application/json"},cache:"no-store",credentials:"omit",mode:"cors",signal:controller.signal});
+  if(!response.ok)throw new Error("http");
+  const data=await response.json();
+  if(data.service!=="zbtc-node"||data.network!=="testnet"||data.status!=="ok"||typeof data.chain_ready!=="boolean"||!Number.isSafeInteger(data.height)||data.height<0)throw new Error("identity");
+  status.textContent=language==="ar"?"الخدمة متاحة":"Reachable";
+  height.textContent=String(data.height);
+  chain.textContent=data.chain_ready?(language==="ar"?"مهيأة":"Ready"):(language==="ar"?"غير مهيأة":"Not initialized");
+  result.textContent=data.chain_ready?(language==="ar"?"تم التحقق من هوية خدمة Testnet. هذا لا يثبت تزامن السلسلة أو جاهزية P2P.":"ZBTC Testnet service identity verified. This does not prove chain synchronization or P2P readiness."):(language==="ar"?"تم الوصول إلى خدمة ZBTC Testnet، لكن حالة البلوكشين غير مهيأة (الارتفاع 0).":"ZBTC Testnet service reached, but blockchain state is not initialized (height 0).");
+ }catch(error){
+  status.textContent=language==="ar"?"غير متصل":"Disconnected";
+  chain.textContent=language==="ar"?"غير معروف":"Unknown";
+  result.textContent=error.name==="AbortError"?(language==="ar"?"انتهت مهلة الاتصال بعد 7 ثوانٍ.":"Connection timed out after 7 seconds."):(error.message==="identity"?(language==="ar"?"استجابة العقدة لا تطابق هوية ZBTC Testnet.":"Node response does not match the ZBTC Testnet identity."):(language==="ar"?"تعذر الاتصال. تحقق من تشغيل العقدة والمنفذ وCORS وHTTPS.":"Could not connect. Check that the node is running, the port, CORS and HTTPS."));
+ }finally{window.clearTimeout(timeout);button.disabled=false;button.textContent=language==="ar"?"فحص اتصال العقدة":"Check node connection";}
+}
+document.getElementById("probeNodeButton").addEventListener("click",checkNode);
 document.getElementById("connectButton").addEventListener("click",()=>document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"}));
 document.getElementById("topConnectButton").addEventListener("click",()=>document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"}));
 document.getElementById("closeModal").addEventListener("click",()=>modal.classList.remove("open"));
