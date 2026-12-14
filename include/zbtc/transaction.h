@@ -41,4 +41,21 @@ bool zbtc_transaction_serialize(
     size_t output_capacity,
     size_t *written);
 
+/*
+ * Decodes the draft format into caller-owned arrays and script storage.
+ * Scratch buffers may be partially written on failure; transaction and consumed
+ * are only updated after complete validation succeeds.
+ */
+bool zbtc_transaction_deserialize(
+    const uint8_t *encoded,
+    size_t encoded_length,
+    zbtc_tx_input *input_storage,
+    size_t input_capacity,
+    zbtc_tx_output *output_storage,
+    size_t output_capacity,
+    uint8_t *script_storage,
+    size_t script_capacity,
+    zbtc_transaction *transaction,
+    size_t *consumed);
+
 #endif
