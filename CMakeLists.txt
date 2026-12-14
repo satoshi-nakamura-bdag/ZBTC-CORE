@@ -9,7 +9,9 @@ option(ZBTC_BUILD_TESTS "Build ZBTC unit tests" ON)
 
 add_library(zbtc_core
     src/bytes.c
-    src/serialization.c\n    src/transaction.c\n    src/utxo.c
+    src/serialization.c
+    src/transaction.c
+    src/utxo.c
     src/version.c
 )
 target_include_directories(zbtc_core PUBLIC include)
