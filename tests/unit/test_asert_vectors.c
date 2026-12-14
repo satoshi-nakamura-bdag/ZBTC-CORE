@@ -92,8 +92,7 @@ static bool zbtc_test_asert_vector_run(const char *run_name, uint64_t *checked)
 
         fields = sscanf(line, "%u %" SCNu64 " %" SCNd64 " %" SCNx32,
                         &iteration, &height, &timestamp, &expected_compact);
-        if (fields != 4 || height < anchor_height ||
-            timestamp < anchor_parent_time) {
+        if (fields != 4 || height < anchor_height) {
             (void)fprintf(stderr, "Malformed ASERT vector row in %s: %s",
                           run_name, line);
             (void)fclose(file);
@@ -122,13 +121,17 @@ static bool zbtc_test_asert_vector_run(const char *run_name, uint64_t *checked)
         ++(*checked);
     }
 
-    if (ferror(file) != 0 || fclose(file) != 0 ||
-        line_count != expected_iterations) {
+    {
+        const int read_error = ferror(file);
+        const int close_error = fclose(file);
+        if (read_error != 0 || close_error != 0 ||
+            line_count != expected_iterations) {
         (void)fprintf(stderr,
                       "ASERT vector count mismatch in %s: expected %" PRIu32
                       ", got %" PRIu32 "\n",
                       run_name, expected_iterations, line_count);
-        return false;
+            return false;
+        }
     }
 
     return true;
