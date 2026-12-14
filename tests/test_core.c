@@ -5,7 +5,7 @@
 
 #include "zbtc/bytes.h"
 #include "zbtc/serialization.h"
-#include "zbtc/transaction.h"
+#include "zbtc/transaction.h"\n#include "zbtc/utxo.h"
 #include "zbtc/version.h"
 
 int main(void)
@@ -90,6 +90,28 @@ int main(void)
             tx.output_count = 1U;
             assert(!zbtc_transaction_is_valid(&tx));
         }
+    }
+
+    {
+        const uint8_t previous_id[ZBTC_TX_ID_SIZE] = {9U};
+        const uint8_t new_id[ZBTC_TX_ID_SIZE] = {8U};
+        const uint8_t lock_script[] = {0x51U};
+        zbtc_utxo_entry storage[4];
+        zbtc_utxo_set set;
+        const zbtc_tx_input spend_inputs[1] = {{{9U}, 0U}};
+        const zbtc_tx_output spend_outputs[1] = {
+            {UINT64_C(40000000), {lock_script, sizeof(lock_script)}}
+        };
+        const zbtc_transaction spend = {
+            1U, spend_inputs, 1U, spend_outputs, 1U, 0U
+        };
+        assert(zbtc_utxo_set_init(&set, storage, 4U));
+        assert(zbtc_utxo_set_add(&set, previous_id, 0U, UINT64_C(50000000)));
+        assert(!zbtc_utxo_set_add(&set, previous_id, 0U, UINT64_C(50000000)));
+        assert(zbtc_utxo_apply_transaction(&set, &spend, new_id));
+        assert(set.count == 1U);
+        assert(set.entries[0].amount == UINT64_C(40000000));
+        assert(!zbtc_utxo_apply_transaction(&set, &spend, new_id));
     }
     return 0;
 }
