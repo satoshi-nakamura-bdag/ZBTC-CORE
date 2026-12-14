@@ -24,6 +24,7 @@ add_library(zbtc_core
     src/serialization.c
     src/transaction.c
     src/utxo.c
+    src/wallet/keystore.c
     src/p2p/frame.c
     src/ledger/snapshot.c
     src/version.c
@@ -91,6 +92,10 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-p2p-frame-tests tests/unit/test_p2p_frame.c)
     target_link_libraries(zbtc-p2p-frame-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-p2p-frame-tests COMMAND zbtc-p2p-frame-tests)
+
+    add_executable(zbtc-wallet-keystore-tests tests/unit/test_wallet_keystore.c)
+    target_link_libraries(zbtc-wallet-keystore-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-wallet-keystore-tests COMMAND zbtc-wallet-keystore-tests)
 
     add_executable(zbtc-asert-tests tests/unit/test_asert.c)
     target_link_libraries(zbtc-asert-tests PRIVATE zbtc_core)
