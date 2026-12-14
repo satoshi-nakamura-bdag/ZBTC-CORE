@@ -15,10 +15,10 @@ jobs:
           for path in \
             CMakeLists.txt \
             src/base/error.c src/base/checked.c src/crypto/sha256.c src/bitcoin/coinbase.c src/bitcoin/auxpow.c src/block/header.c src/block/block.c src/block/merkle.c src/pow/target.c src/difficulty/asert.c \
-            src/bytes.c src/serialization.c src/transaction.c src/utxo.c src/version.c src/main.c \
+            src/bytes.c src/serialization.c src/transaction.c src/utxo.c src/ledger/snapshot.c src/version.c src/main.c \
             include/zbtc/base/error.h include/zbtc/base/checked.h include/zbtc/crypto/hash.h include/zbtc/bitcoin/coinbase.h include/zbtc/bitcoin/auxpow.h include/zbtc/block/header.h include/zbtc/block/block.h include/zbtc/block/merkle.h include/zbtc/pow/target.h include/zbtc/difficulty/asert.h \
-            include/zbtc/bytes.h include/zbtc/serialization.h include/zbtc/transaction.h include/zbtc/utxo.h include/zbtc/version.h \
-            tests/unit/test_base.c tests/unit/test_crypto.c tests/unit/test_bitcoin_coinbase.c tests/unit/test_auxpow.c tests/unit/test_block_header.c tests/unit/test_block_commitments.c tests/unit/test_pow_target.c tests/unit/test_merkle.c tests/unit/test_merkle_branch.c tests/unit/test_asert.c tests/unit/test_asert_vectors.c tests/test_core.c
+            include/zbtc/bytes.h include/zbtc/serialization.h include/zbtc/transaction.h include/zbtc/utxo.h include/zbtc/ledger/snapshot.h include/zbtc/version.h \
+            tests/unit/test_utxo_snapshot.c tests/unit/test_base.c tests/unit/test_crypto.c tests/unit/test_bitcoin_coinbase.c tests/unit/test_auxpow.c tests/unit/test_block_header.c tests/unit/test_block_commitments.c tests/unit/test_pow_target.c tests/unit/test_merkle.c tests/unit/test_merkle_branch.c tests/unit/test_asert.c tests/unit/test_asert_vectors.c tests/test_core.c
           do
             mkdir -p "source/$(dirname "$path")"
             curl --fail --location --retry 3 \
