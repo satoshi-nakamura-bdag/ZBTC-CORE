@@ -13,6 +13,7 @@ add_library(zbtc_core
     src/base/error.c
     src/base/checked.c
     src/crypto/sha256.c
+    src/block/header.c
     src/bytes.c
     src/serialization.c
     src/transaction.c
@@ -46,4 +47,8 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-crypto-tests tests/unit/test_crypto.c)
     target_link_libraries(zbtc-crypto-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-crypto-tests COMMAND zbtc-crypto-tests)
+
+    add_executable(zbtc-block-header-tests tests/unit/test_block_header.c)
+    target_link_libraries(zbtc-block-header-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-block-header-tests COMMAND zbtc-block-header-tests)
 endif()
