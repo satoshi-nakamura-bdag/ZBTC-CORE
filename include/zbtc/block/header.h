@@ -17,6 +17,14 @@ typedef struct zbtc_block_header {
     uint32_t nonce;
 } zbtc_block_header;
 
+typedef struct zbtc_block_header_context {
+    const uint8_t *expected_previous_block_hash;
+    uint32_t median_time_past;
+    uint32_t maximum_future_timestamp;
+    uint32_t expected_compact_target;
+    const uint8_t *proof_of_work_limit;
+} zbtc_block_header_context;
+
 /* Draft 80-byte header encoding; consensus rules are not finalized. */
 bool zbtc_block_header_serialize(
     const zbtc_block_header *header,
