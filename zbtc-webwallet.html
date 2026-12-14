@@ -46,8 +46,16 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
    <div class="actions">
     <button class="action primary" type="button" data-action="create" data-en="Create wallet" data-ar="إنشاء محفظة">Create wallet</button>
     <button class="action" type="button" data-action="restore" data-en="Restore wallet" data-ar="استعادة محفظة">Restore wallet</button>
-    <button class="action" type="button" data-action="connect" data-en="Connect" data-ar="اتصال">Connect</button>
+    <button class="action" type="button" id="connectButton" data-en="Connect" data-ar="اتصال">Connect</button>
    </div>
+   <section class="card activity" id="connectionPanel" style="margin-top:15px">
+    <h2 data-en="Testnet node connection" data-ar="الاتصال بعقدة Testnet">Testnet node connection</h2>
+    <p class="sub" data-en="Enter the HTTPS base URL of your own ZBTC node. Local development may use http://localhost or http://127.0.0.1." data-ar="أدخل عنوان HTTPS الأساسي لعقدة ZBTC الخاصة بك. يمكن للتطوير المحلي استخدام localhost أو 127.0.0.1 عبر HTTP.">Enter the HTTPS base URL of your own ZBTC node. Local development may use http://localhost or http://127.0.0.1.</p>
+    <label for="nodeUrl" class="label" style="display:block;margin:16px 0 8px" data-en="Node endpoint" data-ar="عنوان العقدة">Node endpoint</label>
+    <input id="nodeUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://your-testnet-node.example" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b0d11;color:var(--text)">
+    <button class="action primary" id="checkNode" type="button" style="width:100%;margin-top:10px" data-en="Check node connection" data-ar="فحص اتصال العقدة">Check node connection</button>
+    <p id="connectionResult" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;color:var(--muted)" data-en="No node endpoint configured." data-ar="لم يتم تحديد عنوان عقدة.">No node endpoint configured.</p>
+   </section>
    <section class="card activity">
     <h2 data-en="Recent activity" data-ar="النشاط الأخير">Recent activity</h2>
     <div class="empty"><strong data-en="No activity yet" data-ar="لا يوجد نشاط بعد">No activity yet</strong><span data-en="Transactions will be listed here when wallet and network support are ready." data-ar="ستظهر المعاملات هنا عند اكتمال دعم المحفظة والشبكة.">Transactions will be listed here when wallet and network support are ready.</span></div>
