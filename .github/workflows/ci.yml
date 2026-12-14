@@ -8,13 +8,18 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Download source archive
+        run: |
+          mkdir -p source
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/satoshi-nakamura-bdag/ZBTC-CORE/tar.gz/refs/heads/main \
+            | tar -xz --strip-components=1 -C source
       - name: Configure
+        working-directory: source
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build
+        working-directory: source
         run: cmake --build build --parallel 2
       - name: Test
+        working-directory: source
         run: ctest --test-dir build --output-on-failure
