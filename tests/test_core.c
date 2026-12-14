@@ -5,7 +5,8 @@
 
 #include "zbtc/bytes.h"
 #include "zbtc/serialization.h"
-#include "zbtc/transaction.h"\n#include "zbtc/utxo.h"
+#include "zbtc/transaction.h"
+#include "zbtc/utxo.h"
 #include "zbtc/version.h"
 
 int main(void)
