@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "zbtc/bytes.h"
+#include "zbtc/crypto/hash.h"
 #include "zbtc/serialization.h"
 #include "zbtc/transaction.h"
 #include "zbtc/utxo.h"
@@ -72,6 +73,18 @@ int main(void)
         assert(zbtc_transaction_serialize(
             &tx, tx_encoded, sizeof(tx_encoded), &tx_written));
         assert(tx_written > 0U);
+        {
+            uint8_t transaction_id[ZBTC_TX_ID_SIZE];
+            uint8_t expected_id[ZBTC_TX_ID_SIZE];
+            assert(zbtc_sha256d(tx_encoded, tx_written, expected_id));
+            assert(zbtc_transaction_id(
+                &tx, tx_encoded, sizeof(tx_encoded), transaction_id));
+            assert(memcmp(transaction_id, expected_id, ZBTC_TX_ID_SIZE) == 0);
+            assert(!zbtc_transaction_id(
+                &tx, NULL, sizeof(tx_encoded), transaction_id));
+            assert(!zbtc_transaction_id(
+                &tx, tx_encoded, sizeof(tx_encoded), NULL));
+        }
         {
             zbtc_tx_input decoded_inputs[2];
             zbtc_tx_output decoded_outputs[2];
