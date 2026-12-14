@@ -82,7 +82,7 @@ bool zbtc_bitcoin_coinbase_txid(
     cursor c;
     const uint8_t *p;
     uint64_t input_count, output_count, script_length;
-    uint64_t i, witness_count;
+    uint64_t i, witness_count, total_value = 0U;
     size_t stripped_length = 0U, count_size;
     bool has_witness = false;
 
@@ -140,6 +140,7 @@ bool zbtc_bitcoin_coinbase_txid(
                 ((uint64_t)p[4] << 32U) | ((uint64_t)p[5] << 40U) |
                 ((uint64_t)p[6] << 48U) | ((uint64_t)p[7] << 56U);
         if (value > UINT64_C(2100000000000000) ||
+            total_value > UINT64_C(2100000000000000) - value ||
             !compact_size(&c, &output_script_length, &count_size) ||
             output_script_length > ZBTC_BITCOIN_MAX_SCRIPT_SIZE ||
             !append(scratch, scratch_capacity, &stripped_length,
@@ -147,6 +148,7 @@ bool zbtc_bitcoin_coinbase_txid(
             !take(&c, (size_t)output_script_length, &p) ||
             !append(scratch, scratch_capacity, &stripped_length, p,
                     (size_t)output_script_length)) return false;
+        total_value += value;
     }
 
     if (has_witness) {
