@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include "zbtc/p2p/frame.h"
+#include "zbtc/p2p/peer.h"
 #include "zbtc/p2p/tcp.h"
 
 int main(void)
