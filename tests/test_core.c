@@ -5,6 +5,7 @@
 
 #include "zbtc/bytes.h"
 #include "zbtc/serialization.h"
+#include "zbtc/transaction.h"
 #include "zbtc/version.h"
 
 int main(void)
@@ -45,5 +46,50 @@ int main(void)
     assert(!zbtc_writer_init(NULL, encoded, sizeof(encoded)));
     assert(!zbtc_writer_init(&writer, NULL, sizeof(encoded)));
     assert(!zbtc_reader_init(&reader, NULL, 1U));
+
+    {
+        const uint8_t txid_a[ZBTC_TX_ID_SIZE] = {1U};
+        const uint8_t txid_b[ZBTC_TX_ID_SIZE] = {2U};
+        const uint8_t script[] = {0x51U};
+        const zbtc_tx_input tx_inputs[2] = {
+            {{1U}, 0U},
+            {{2U}, 1U}
+        };
+        const zbtc_tx_output tx_outputs[2] = {
+            {UINT64_C(50000000), {script, sizeof(script)}},
+            {UINT64_C(25000000), {script, sizeof(script)}}
+        };
+        zbtc_transaction tx = {
+            1U, tx_inputs, 2U, tx_outputs, 2U, 0U
+        };
+        uint8_t tx_encoded[256];
+        size_t tx_written = 0U;
+        (void)txid_a;
+        (void)txid_b;
+        assert(zbtc_transaction_is_valid(&tx));
+        assert(zbtc_transaction_serialize(
+            &tx, tx_encoded, sizeof(tx_encoded), &tx_written));
+        assert(tx_written > 0U);
+        tx.inputs = NULL;
+        assert(!zbtc_transaction_is_valid(&tx));
+        tx.inputs = tx_inputs;
+        {
+            const zbtc_tx_input duplicate_inputs[2] = {
+                {{3U}, 4U},
+                {{3U}, 4U}
+            };
+            tx.inputs = duplicate_inputs;
+            assert(!zbtc_transaction_is_valid(&tx));
+        }
+        tx.inputs = tx_inputs;
+        {
+            const zbtc_tx_output invalid_outputs[1] = {
+                {ZBTC_MAX_MONEY + UINT64_C(1), {script, sizeof(script)}}
+            };
+            tx.outputs = invalid_outputs;
+            tx.output_count = 1U;
+            assert(!zbtc_transaction_is_valid(&tx));
+        }
+    }
     return 0;
 }
