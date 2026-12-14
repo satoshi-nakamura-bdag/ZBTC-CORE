@@ -15,6 +15,11 @@ int main(void)
     uint8_t target[ZBTC_POW_TARGET_SIZE];
     uint8_t parent_hash[ZBTC_POW_TARGET_SIZE];
     uint8_t expected_hash[ZBTC_POW_TARGET_SIZE];
+    static const uint8_t marker[4] = {0xfaU, 0xbeU, 0x6dU, 0x6dU};
+    uint8_t script_sig[46] = {0U};
+    uint8_t duplicate_script[50] = {0U};
+    zbtc_auxpow_commitment commitment;
+    uint32_t slot;
 
     child_hash[0] = 0x11U;
     coinbase_txid[0] = 0x22U;
@@ -33,6 +38,34 @@ int main(void)
     assert(!zbtc_auxpow_verify_merkle_paths(
         child_hash, NULL, 1U, 0U, aux_root,
         coinbase_txid, NULL, 0U, parent_root));
+
+    script_sig[0] = 0x01U;
+    memcpy(script_sig + 1U, marker, sizeof(marker));
+    memset(script_sig + 5U, 0xa5, 32U);
+    script_sig[37] = 16U;
+    script_sig[41] = 7U;
+    script_sig[45] = 0x02U;
+    assert(zbtc_auxpow_commitment_parse(
+        script_sig, sizeof(script_sig), marker, &commitment));
+    assert(commitment.tree_size == 16U);
+    assert(commitment.nonce == 7U);
+    assert(commitment.chain_root[0] == 0xa5U);
+    assert(zbtc_auxpow_chain_slot(7U, UINT32_C(0x5a42), 4U, &slot));
+    assert(slot == 7U);
+    assert(zbtc_auxpow_commitment_matches_slot(
+        &commitment, UINT32_C(0x5a42), 4U, 7U));
+    assert(!zbtc_auxpow_commitment_matches_slot(
+        &commitment, UINT32_C(0x5a42), 4U, 6U));
+    assert(!zbtc_auxpow_commitment_matches_slot(
+        &commitment, UINT32_C(0x5a42), 3U, 7U));
+    assert(!zbtc_auxpow_chain_slot(7U, UINT32_C(0x5a42), 32U, &slot));
+    memcpy(duplicate_script, script_sig, sizeof(script_sig));
+    memcpy(duplicate_script + sizeof(script_sig) - 1U, marker, sizeof(marker));
+    assert(!zbtc_auxpow_commitment_parse(
+        duplicate_script, sizeof(duplicate_script), marker, &commitment));
+    script_sig[37] = 15U;
+    assert(!zbtc_auxpow_commitment_parse(
+        script_sig, sizeof(script_sig), marker, &commitment));
 
     memset(target, 0xff, sizeof(target));
     assert(zbtc_sha256d(parent_header, sizeof(parent_header), expected_hash));
