@@ -24,6 +24,7 @@ add_library(zbtc_core
     src/serialization.c
     src/transaction.c
     src/utxo.c
+    src/p2p/frame.c
     src/version.c
 )
 target_include_directories(zbtc_core PUBLIC include)
@@ -81,6 +82,10 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-auxpow-tests tests/unit/test_auxpow.c)
     target_link_libraries(zbtc-auxpow-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-auxpow-tests COMMAND zbtc-auxpow-tests)
+
+    add_executable(zbtc-p2p-frame-tests tests/unit/test_p2p_frame.c)
+    target_link_libraries(zbtc-p2p-frame-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-p2p-frame-tests COMMAND zbtc-p2p-frame-tests)
 
     add_executable(zbtc-asert-tests tests/unit/test_asert.c)
     target_link_libraries(zbtc-asert-tests PRIVATE zbtc_core)
