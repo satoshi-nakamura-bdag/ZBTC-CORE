@@ -161,6 +161,7 @@ bool zbtc_transaction_deserialize(
         if (!zbtc_reader_read_u64_le(&reader, &output_storage[i].amount) ||
             !zbtc_reader_read_u32_le(&reader, &script_length) ||
             script_length > ZBTC_TX_MAX_SCRIPT_SIZE ||
+            script_offset > script_capacity ||
             (size_t)script_length > script_capacity - script_offset) {
             return false;
         }

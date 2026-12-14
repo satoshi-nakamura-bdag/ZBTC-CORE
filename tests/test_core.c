@@ -106,6 +106,42 @@ int main(void)
                 decoded_scripts, sizeof(decoded_scripts),
                 &decoded, &consumed));
             assert(consumed == 77U);
+
+            {
+                uint8_t malformed[256];
+                memcpy(malformed, tx_encoded, tx_written);
+                malformed[80] = 101U;
+                malformed[81] = 0U;
+                malformed[82] = 0U;
+                malformed[83] = 0U;
+                assert(!zbtc_transaction_deserialize(
+                    malformed, tx_written,
+                    decoded_inputs, 2U,
+                    decoded_outputs, 2U,
+                    decoded_scripts, sizeof(decoded_scripts),
+                    &decoded, &consumed));
+
+                memcpy(malformed, tx_encoded, tx_written);
+                malformed[92] = 0x11U;
+                malformed[93] = 0x27U;
+                malformed[94] = 0U;
+                malformed[95] = 0U;
+                assert(!zbtc_transaction_deserialize(
+                    malformed, tx_written,
+                    decoded_inputs, 2U,
+                    decoded_outputs, 2U,
+                    decoded_scripts, sizeof(decoded_scripts),
+                    &decoded, &consumed));
+
+                memcpy(malformed, tx_encoded, tx_written);
+                malformed[tx_written] = 0U;
+                assert(!zbtc_transaction_deserialize(
+                    malformed, tx_written + 1U,
+                    decoded_inputs, 2U,
+                    decoded_outputs, 2U,
+                    decoded_scripts, sizeof(decoded_scripts),
+                    &decoded, &consumed));
+            }
         }
         tx.inputs = NULL;
         assert(!zbtc_transaction_is_valid(&tx));
