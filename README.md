@@ -35,9 +35,11 @@ This project is implemented independently from the ground up in C17. The former 
 
 ## Project status
 
-**Early foundation / specification stage. Not mainnet-ready.**
+**Early engineering foundation. Not mainnet-ready.**
 
-The initial repository bootstrap contains a minimal C17 build, basic byte-view utilities, a small test, and CI configuration. It is not a functioning blockchain node. Consensus, mining, transaction processing, ledger state, networking, wallets, privacy, and post-quantum components remain to be implemented and independently tested.
+The repository currently contains a C17 build, byte and serialization utilities, draft transaction encoding, a bounded in-memory UTXO value-accounting prototype, shared error codes, checked integer arithmetic, and initial unit tests. These are development primitives, not a functioning blockchain node. Cryptographic adapters, canonical transaction decoding and authorization, persistent ledger state, block validation, consensus, mining, networking, wallets, privacy, and post-quantum components remain to be specified, implemented, and independently tested.
+
+The current engineering baseline and release gates are documented in [Project Foundation](docs/SPECIFICATIONS/PROJECT_FOUNDATION.md).
 
 All parameters identified as targets or candidates remain subject to formal specification, simulation, review, and testnet validation.
 

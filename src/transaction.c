@@ -108,3 +108,94 @@ bool zbtc_transaction_serialize(
     *written = writer.length;
     return true;
 }
+
+bool zbtc_transaction_deserialize(
+    const uint8_t *encoded,
+    size_t encoded_length,
+    zbtc_tx_input *input_storage,
+    size_t input_capacity,
+    zbtc_tx_output *output_storage,
+    size_t output_capacity,
+    uint8_t *script_storage,
+    size_t script_capacity,
+    zbtc_transaction *transaction,
+    size_t *consumed)
+{
+    zbtc_reader reader;
+    zbtc_transaction candidate;
+    uint32_t input_count = 0U;
+    uint32_t output_count = 0U;
+    size_t i;
+    size_t script_offset = 0U;
+
+    if (encoded == NULL || encoded_length == 0U ||
+        encoded_length > ZBTC_TX_MAX_SERIALIZED_SIZE ||
+        transaction == NULL || consumed == NULL ||
+        !zbtc_reader_init(&reader, encoded, encoded_length) ||
+        !zbtc_reader_read_u32_le(&reader, &candidate.version) ||
+        !zbtc_reader_read_u32_le(&reader, &input_count) ||
+        input_count == 0U || input_count > ZBTC_TX_MAX_INPUTS ||
+        (size_t)input_count > input_capacity || input_storage == NULL) {
+        return false;
+    }
+
+    for (i = 0U; i < (size_t)input_count; ++i) {
+        if (!zbtc_reader_read_bytes(
+                &reader, input_storage[i].previous_txid, ZBTC_TX_ID_SIZE) ||
+            !zbtc_reader_read_u32_le(
+                &reader, &input_storage[i].previous_output_index)) {
+            return false;
+        }
+    }
+
+    if (!zbtc_reader_read_u32_le(&reader, &output_count) ||
+        output_count == 0U || output_count > ZBTC_TX_MAX_OUTPUTS ||
+        (size_t)output_count > output_capacity || output_storage == NULL) {
+        return false;
+    }
+
+    for (i = 0U; i < (size_t)output_count; ++i) {
+        uint32_t script_length = 0U;
+        uint8_t *script_data = NULL;
+
+        if (!zbtc_reader_read_u64_le(&reader, &output_storage[i].amount) ||
+            !zbtc_reader_read_u32_le(&reader, &script_length) ||
+            script_length > ZBTC_TX_MAX_SCRIPT_SIZE ||
+            (size_t)script_length > script_capacity - script_offset) {
+            return false;
+        }
+
+        if (script_length > 0U) {
+            if (script_storage == NULL) {
+                return false;
+            }
+            script_data = script_storage + script_offset;
+            if (!zbtc_reader_read_bytes(
+                    &reader, script_data, (size_t)script_length)) {
+                return false;
+            }
+        }
+
+        output_storage[i].script.data = script_data;
+        output_storage[i].script.length = (size_t)script_length;
+        script_offset += (size_t)script_length;
+    }
+
+    if (!zbtc_reader_read_u32_le(&reader, &candidate.lock_time) ||
+        reader.offset != reader.length) {
+        return false;
+    }
+
+    candidate.inputs = input_storage;
+    candidate.input_count = (size_t)input_count;
+    candidate.outputs = output_storage;
+    candidate.output_count = (size_t)output_count;
+
+    if (!zbtc_transaction_is_valid(&candidate)) {
+        return false;
+    }
+
+    *transaction = candidate;
+    *consumed = reader.offset;
+    return true;
+}

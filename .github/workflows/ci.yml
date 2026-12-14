@@ -14,9 +14,11 @@ jobs:
           mkdir -p source
           for path in \
             CMakeLists.txt \
+            src/base/error.c src/base/checked.c src/crypto/sha256.c \
             src/bytes.c src/serialization.c src/transaction.c src/utxo.c src/version.c src/main.c \
+            include/zbtc/base/error.h include/zbtc/base/checked.h include/zbtc/crypto/hash.h \
             include/zbtc/bytes.h include/zbtc/serialization.h include/zbtc/transaction.h include/zbtc/utxo.h include/zbtc/version.h \
-            tests/test_core.c
+            tests/unit/test_base.c tests/unit/test_crypto.c tests/test_core.c
           do
             mkdir -p "source/$(dirname "$path")"
             curl --fail --location --retry 3 \
