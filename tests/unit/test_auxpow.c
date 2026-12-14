@@ -58,7 +58,9 @@ int main(void)
         &commitment, UINT32_C(0x5a42), 4U, 6U));
     assert(!zbtc_auxpow_commitment_matches_slot(
         &commitment, UINT32_C(0x5a42), 3U, 7U));
-    assert(!zbtc_auxpow_chain_slot(7U, UINT32_C(0x5a42), 32U, &slot));
+    assert(!zbtc_auxpow_chain_slot(7U, UINT32_C(0x5a42), 31U, &slot));
+    assert(!zbtc_auxpow_commitment_matches_slot(
+        &commitment, UINT32_C(0x5a42), 31U, 7U));
     memcpy(duplicate_script, script_sig, sizeof(script_sig));
     memcpy(duplicate_script + sizeof(script_sig) - 1U, marker, sizeof(marker));
     assert(!zbtc_auxpow_commitment_parse(
