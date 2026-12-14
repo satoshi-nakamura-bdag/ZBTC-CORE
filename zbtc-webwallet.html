@@ -116,7 +116,7 @@ function setLanguage(next){
 }
 document.getElementById("langBtn").addEventListener("click",()=>setLanguage(language==="en"?"ar":"en"));
 function openWalletDialog(mode){
- walletMode=mode;pendingBackup=null;modalTitle.textContent=mode==="create"?t().titleCreate:t().titleRestore;
+ walletMode=mode;if(mode==="create")pendingBackup=null;modalTitle.textContent=mode==="create"?t().titleCreate:t().titleRestore;
  modalText.textContent=mode==="create"?t().textCreate:t().textRestore;
  document.querySelector('label[for="walletPassphrase"]').textContent=t().pass;
  confirmInput.hidden=mode!=="create";confirmLabel.hidden=mode!=="create";
@@ -182,7 +182,7 @@ submitButton.addEventListener("click",async()=>{
  submitButton.disabled=true;modalStatus.textContent=walletMode==="create"?t().working:t().restoring;
  try{
   if(walletMode==="create")await createWallet(pass);else await restoreWallet(pass,pendingBackup);
-  modal.classList.remove("open");document.getElementById("networkStatus").textContent=t().ready;
+  modal.classList.remove("open");document.getElementById("networkStatus").textContent=language==="ar"?"غير متصل":"Offline";
   document.getElementById("chainState").textContent=language==="ar"?"غير متصل":"Not connected";
   document.querySelector(".amount").innerHTML="— <span style='font-size:.48em;letter-spacing:0'>ZBTC</span>";
   document.querySelector(".pill").textContent="KEYPAIR READY · NO FUNDS";
