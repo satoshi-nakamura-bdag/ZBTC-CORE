@@ -20,7 +20,7 @@ The consensus core must not depend on user-interface code or external services.
 - **transaction:** draft transaction parsing, identifiers, and value bounds are implemented; signatures and script validation are not.
 - **ledger:** in-memory UTXO accounting and a checksummed canonical snapshot codec are implemented; durable storage, atomic block application, and reorg recovery are not.
 - **block:** header codec, Merkle commitments/branches, transaction commitment checks, and a context-free PoW check are implemented; contextual block validation is not.
-- **pow:** SHA-256d target checking is implemented; the miner and full mining lifecycle are not.
+- **pow:** SHA-256d target checking and a bounded synchronous CPU nonce scanner are implemented; block-template construction and the full mining lifecycle are not.
 - **difficulty:** ASERT calculation and QA vectors exist; consensus parameters and network simulation are pending.
 - **auxpow:** coinbase parsing and proof/commitment primitives exist; end-to-end block attachment validation and frozen parameters are pending.
 - **chain:** chain selection, reorganization, and persistent chain state are not implemented.
