@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "zbtc/bytes.h"
 #include "zbtc/serialization.h"
@@ -71,6 +72,41 @@ int main(void)
         assert(zbtc_transaction_serialize(
             &tx, tx_encoded, sizeof(tx_encoded), &tx_written));
         assert(tx_written > 0U);
+        {
+            zbtc_tx_input decoded_inputs[2];
+            zbtc_tx_output decoded_outputs[2];
+            uint8_t decoded_scripts[2];
+            zbtc_transaction decoded;
+            uint8_t reencoded[256];
+            size_t consumed = 0U;
+            size_t reencoded_length = 0U;
+
+            assert(zbtc_transaction_deserialize(
+                tx_encoded, tx_written,
+                decoded_inputs, 2U,
+                decoded_outputs, 2U,
+                decoded_scripts, sizeof(decoded_scripts),
+                &decoded, &consumed));
+            assert(consumed == tx_written);
+            assert(decoded.version == tx.version);
+            assert(decoded.input_count == tx.input_count);
+            assert(decoded.output_count == tx.output_count);
+            assert(decoded.outputs[0].amount == tx.outputs[0].amount);
+            assert(decoded.outputs[0].script.length == sizeof(script));
+            assert(decoded.outputs[0].script.data[0] == script[0]);
+            assert(zbtc_transaction_serialize(
+                &decoded, reencoded, sizeof(reencoded), &reencoded_length));
+            assert(reencoded_length == tx_written);
+            assert(memcmp(reencoded, tx_encoded, tx_written) == 0);
+            consumed = 77U;
+            assert(!zbtc_transaction_deserialize(
+                tx_encoded, tx_written - 1U,
+                decoded_inputs, 2U,
+                decoded_outputs, 2U,
+                decoded_scripts, sizeof(decoded_scripts),
+                &decoded, &consumed));
+            assert(consumed == 77U);
+        }
         tx.inputs = NULL;
         assert(!zbtc_transaction_is_valid(&tx));
         tx.inputs = tx_inputs;
