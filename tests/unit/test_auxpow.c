@@ -52,6 +52,15 @@ int main(void)
     assert(commitment.chain_root[0] == 0xa5U);
     assert(zbtc_auxpow_chain_slot(7U, UINT32_C(0x5a42), 4U, &slot));
     assert(slot == 7U);
+    assert(zbtc_auxpow_chain_slot(
+        UINT32_MAX, UINT32_C(0x5a42), 8U, &slot));
+    assert(slot == 47U);
+    assert(zbtc_auxpow_chain_slot(
+        UINT32_C(123456789), 1U, 16U, &slot));
+    assert(slot == 9352U);
+    assert(zbtc_auxpow_chain_slot(
+        42U, UINT32_C(0x5a42), 30U, &slot));
+    assert(slot == UINT32_C(792458706));
     assert(zbtc_auxpow_commitment_matches_slot(
         &commitment, UINT32_C(0x5a42), 4U, 7U));
     assert(!zbtc_auxpow_commitment_matches_slot(
