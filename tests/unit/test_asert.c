@@ -29,10 +29,33 @@ int main(void)
         anchor, limit, -9, 0U, 1U, 10U, result));
     {
         uint8_t expected[ZBTC_POW_TARGET_SIZE] = {0U};
-        expected[ZBTC_POW_TARGET_SIZE - 3U] = 0U;
         expected[ZBTC_POW_TARGET_SIZE - 2U] = 0x80U;
         assert(memcmp(result, expected, sizeof(expected)) == 0);
     }
+
+    assert(zbtc_asert_calculate_target(
+        anchor, limit, 6, 0U, 1U, 10U, result));
+    {
+        uint8_t expected[ZBTC_POW_TARGET_SIZE] = {0U};
+        expected[ZBTC_POW_TARGET_SIZE - 3U] = 1U;
+        expected[ZBTC_POW_TARGET_SIZE - 2U] = 0x6aU;
+        expected[ZBTC_POW_TARGET_SIZE - 1U] = 0x02U;
+        assert(memcmp(result, expected, sizeof(expected)) == 0);
+    }
+
+    assert(zbtc_asert_calculate_target(
+        anchor, limit, -4, 0U, 1U, 10U, result));
+    {
+        uint8_t expected[ZBTC_POW_TARGET_SIZE] = {0U};
+        expected[ZBTC_POW_TARGET_SIZE - 3U] = 0U;
+        expected[ZBTC_POW_TARGET_SIZE - 2U] = 0xb5U;
+        expected[ZBTC_POW_TARGET_SIZE - 1U] = 0x01U;
+        assert(memcmp(result, expected, sizeof(expected)) == 0);
+    }
+
+    assert(zbtc_asert_calculate_target(
+        anchor, limit, 3, 2U, 1U, 10U, result));
+    assert(memcmp(result, anchor, sizeof(anchor)) == 0);
 
     {
         uint8_t small_limit[ZBTC_POW_TARGET_SIZE] = {0U};
