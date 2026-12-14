@@ -81,8 +81,13 @@ static bool zbtc_p2p_tcp_send_all(
         if (!zbtc_p2p_tcp_wait(socket_fd, POLLOUT, deadline_ms)) {
             return false;
         }
-#ifdef MSG_NOSIGNAL
+#if defined(MSG_NOSIGNAL) && defined(MSG_DONTWAIT)
+        sent = send(socket_fd, data + offset, length - offset,
+                    MSG_NOSIGNAL | MSG_DONTWAIT);
+#elif defined(MSG_NOSIGNAL)
         sent = send(socket_fd, data + offset, length - offset, MSG_NOSIGNAL);
+#elif defined(MSG_DONTWAIT)
+        sent = send(socket_fd, data + offset, length - offset, MSG_DONTWAIT);
 #else
         sent = send(socket_fd, data + offset, length - offset, 0);
 #endif
@@ -113,7 +118,11 @@ static bool zbtc_p2p_tcp_receive_exact(
         if (!zbtc_p2p_tcp_wait(socket_fd, POLLIN, deadline_ms)) {
             return false;
         }
+#ifdef MSG_DONTWAIT
+        received = recv(socket_fd, data + offset, length - offset, MSG_DONTWAIT);
+#else
         received = recv(socket_fd, data + offset, length - offset, 0);
+#endif
         if (received > 0) {
             offset += (size_t)received;
         } else if (received < 0 && errno == EINTR) {
