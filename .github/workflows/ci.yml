@@ -18,7 +18,18 @@ jobs:
             src/bytes.c src/serialization.c src/transaction.c src/utxo.c src/version.c src/main.c \
             include/zbtc/base/error.h include/zbtc/base/checked.h include/zbtc/crypto/hash.h include/zbtc/block/header.h include/zbtc/block/merkle.h include/zbtc/pow/target.h include/zbtc/difficulty/asert.h \
             include/zbtc/bytes.h include/zbtc/serialization.h include/zbtc/transaction.h include/zbtc/utxo.h include/zbtc/version.h \
-            tests/unit/test_base.c tests/unit/test_crypto.c tests/unit/test_block_header.c tests/unit/test_pow_target.c tests/unit/test_merkle.c tests/unit/test_asert.c tests/test_core.c
+            tests/unit/test_base.c tests/unit/test_crypto.c tests/unit/test_block_header.c tests/unit/test_pow_target.c tests/unit/test_merkle.c tests/unit/test_asert.c tests/unit/test_asert_vectors.c tests/test_core.c
+          do
+            mkdir -p "source/$(dirname "$path")"
+            curl --fail --location --retry 3 \
+              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/${path}" \
+              --output "source/${path}"
+          done
+          for path in \
+            tests/vectors/asert/run01 tests/vectors/asert/run02 tests/vectors/asert/run03 \
+            tests/vectors/asert/run04 tests/vectors/asert/run05 tests/vectors/asert/run06 \
+            tests/vectors/asert/run07 tests/vectors/asert/run08 tests/vectors/asert/run09 \
+            tests/vectors/asert/run10 tests/vectors/asert/run11 tests/vectors/asert/run12
           do
             mkdir -p "source/$(dirname "$path")"
             curl --fail --location --retry 3 \
