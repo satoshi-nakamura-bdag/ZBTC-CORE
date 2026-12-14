@@ -149,30 +149,33 @@ async function createWallet(passphrase){
  if(!globalThis.crypto||!crypto.subtle||!crypto.getRandomValues)throw new Error("crypto");
  const pair=await crypto.subtle.generateKey({name:"Ed25519"},true,["sign","verify"]);
  const privateBytes=new Uint8Array(await crypto.subtle.exportKey("pkcs8",pair.privateKey));
- const publicBytes=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
- const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));
- const key=await deriveEncryptionKey(passphrase,salt);
- const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,privateBytes));
- const backup={format:"ZBTC-WEB-KEYSTORE-V1",kdf:"PBKDF2-SHA256",iterations:600000,cipher:"AES-256-GCM",salt:bytesToBase64(salt),iv:bytesToBase64(iv),ciphertext:bytesToBase64(ciphertext),publicKey:hex(publicBytes)};
- const nonExtractable=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
- activePrivateKey=nonExtractable;activePublicKey=publicBytes;
- privateBytes.fill(0);downloadBackup(backup);
+ try{
+  const publicBytes=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
+  const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveEncryptionKey(passphrase,salt);
+  const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,privateBytes));
+  const backup={format:"ZBTC-WEB-KEYSTORE-V1",kdf:"PBKDF2-SHA256",iterations:600000,cipher:"AES-256-GCM",salt:bytesToBase64(salt),iv:bytesToBase64(iv),ciphertext:bytesToBase64(ciphertext),publicKey:hex(publicBytes)};
+  const nonExtractable=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
+  activePrivateKey=nonExtractable;activePublicKey=publicBytes;
+  downloadBackup(backup);
+ }finally{privateBytes.fill(0);}
 }
 async function restoreWallet(passphrase,backup){
  if(!globalThis.crypto||!crypto.subtle)throw new Error("crypto");
- if(backup.iterations!==600000)throw new Error("format");
+ if(backup.iterations!==600000||typeof backup.publicKey!=="string"||!/^[0-9a-f]{64}$/i.test(backup.publicKey))throw new Error("format");
  const salt=base64ToBytes(backup.salt),iv=base64ToBytes(backup.iv),ciphertext=base64ToBytes(backup.ciphertext);
  if(salt.length!==16||iv.length!==12||ciphertext.length<48||ciphertext.length>4096)throw new Error("format");
  const key=await deriveEncryptionKey(passphrase,salt);
  const privateBytes=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ciphertext));
- const privateKey=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
- if(typeof backup.publicKey!=="string"||!/^[0-9a-f]{64}$/i.test(backup.publicKey))throw new Error("format");
  const publicKeyBytes=Uint8Array.from(backup.publicKey.match(/.{2}/g),part=>parseInt(part,16));
- const publicKey=await crypto.subtle.importKey("raw",publicKeyBytes,{name:"Ed25519"},false,["verify"]);
  const challenge=crypto.getRandomValues(new Uint8Array(32));
- const signature=await crypto.subtle.sign({name:"Ed25519"},privateKey,challenge);
- if(!await crypto.subtle.verify({name:"Ed25519"},publicKey,signature,challenge))throw new Error("integrity");
- activePrivateKey=privateKey;activePublicKey=publicKeyBytes;privateBytes.fill(0);challenge.fill(0);
+ try{
+  const privateKey=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
+  const publicKey=await crypto.subtle.importKey("raw",publicKeyBytes,{name:"Ed25519"},false,["verify"]);
+  const signature=await crypto.subtle.sign({name:"Ed25519"},privateKey,challenge);
+  if(!await crypto.subtle.verify({name:"Ed25519"},publicKey,signature,challenge))throw new Error("integrity");
+  activePrivateKey=privateKey;activePublicKey=publicKeyBytes;
+ }finally{privateBytes.fill(0);challenge.fill(0);}
 }
 submitButton.addEventListener("click",async()=>{
  const pass=passInput.value;
@@ -191,7 +194,7 @@ submitButton.addEventListener("click",async()=>{
   document.getElementById("modalText").textContent=walletMode==="create"?t().created:t().restored;
   modalTitle.textContent=language==="ar"?"تم تجهيز المفاتيح":"Keypair ready";
  }catch(error){modalStatus.textContent=error.message==="crypto"?t().noCrypto:t().failed;}
- finally{submitButton.disabled=false;}
+ finally{submitButton.disabled=false;passInput.value="";confirmInput.value="";}
 });
 document.getElementById("connectButton").addEventListener("click",()=>document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"}));
 document.getElementById("topConnectButton").addEventListener("click",()=>document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"}));
