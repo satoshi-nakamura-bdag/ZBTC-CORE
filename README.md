@@ -1,49 +1,58 @@
-# ZBTC — Independent Proof-of-Work Blockchain
+# ZBTC — Peer-to-Peer Electronic Cash System
 
 <p align="center">
   <img src="assets/zb-logo.svg" alt="Official ZBTC logo" width="220" />
 </p>
 
 **Ticker:** ZBTC  
+**Project identity:** Money  
 **Implementation language:** C17  
-**Project type:** Independent Layer 1 Proof-of-Work blockchain
+**Protocol:** Independent Proof-of-Work Layer 1
 
-## Project overview
+## Project definition
 
-ZBTC is an independent blockchain being designed and implemented from the ground up in C17. It is intended to be its own Layer 1 network, with a native asset, consensus rules, peer-to-peer network, full node, wallets, and genesis configuration. ZBTC is not an ERC-20 or BEP-20 token.
+**ZBTC is an independent peer-to-peer electronic cash system: digital money designed to let people hold and transfer value directly, without banks, payment processors, or other centralized financial intermediaries.**
 
-The project takes inspiration from Bitcoin's principles: decentralized participation, proof of work, independently verifiable rules, peer-to-peer operation, predictable monetary policy, and user control of private keys. Its proposed extensions include Bitcoin merged mining, optional shielded transactions inspired by Zcash, and a long-term post-quantum cryptography initiative named **ZBTC-Q**.
+Its purpose is singular: **Money.**
 
-This repository is the independent C implementation. The former Bitcoin Knots fork is not the code foundation of this project; prior material may be consulted only as research or reference where appropriate.
+ZBTC is being built as an independent Proof-of-Work Layer 1 blockchain with its own native currency, monetary policy, consensus rules, transaction system, and peer-to-peer network. It is not an ERC-20 or BEP-20 token, and it is not a general-purpose application platform, computing marketplace, or collection of unrelated blockchain services.
+
+The network's protocol, mining, privacy features, wallets, and supporting software exist to serve the use of ZBTC as money: issuance, ownership, transfer, verification, and protection of value.
+
+This project is implemented independently from the ground up in C17. The former Bitcoin Knots fork is not its code foundation; earlier material may be consulted only as research or reference where appropriate.
+
+## Monetary principles
+
+- **Peer-to-peer electronic cash:** users can transfer ZBTC directly without a central payment intermediary.
+- **Decentralized verification:** independent participants verify transactions and consensus rules.
+- **Proof-of-work security:** mining contributes to the security of the monetary network and its issuance process.
+- **Independent monetary policy:** supply and issuance are governed by explicit, verifiable protocol rules.
+- **Scarcity:** the planned maximum supply is 21,000,000 ZBTC.
+- **Financial privacy:** the design aims to support transparent and optional shielded payments.
+- **Censorship resistance:** no central operator is intended to control access to valid transactions.
+- **Self-custody:** users control their funds through their own wallet keys.
+- **Long-term cryptographic agility:** ZBTC-Q is the planned path for evaluating and migrating to post-quantum cryptography.
 
 ## Project status
 
 **Early foundation / specification stage. Not mainnet-ready.**
 
-The initial repository bootstrap contains a minimal C17 build, basic byte-view utilities, a small test, and CI configuration. It is not yet a functioning blockchain node. Consensus, mining, transaction processing, ledger state, networking, wallets, privacy, and post-quantum components must be implemented and independently tested before any public mainnet launch.
+The initial repository bootstrap contains a minimal C17 build, basic byte-view utilities, a small test, and CI configuration. It is not a functioning blockchain node. Consensus, mining, transaction processing, ledger state, networking, wallets, privacy, and post-quantum components remain to be implemented and independently tested.
 
-All parameters identified as targets or candidates below remain subject to formal specification, simulation, review, and testnet validation.
+All parameters identified as targets or candidates remain subject to formal specification, simulation, review, and testnet validation.
 
-## Design goals
-
-- Independent, modular C17 implementation; no C++ consensus core.
-- Deterministic consensus-critical behavior and independently verifiable state.
-- Conservative engineering, explicit specifications, and reproducible builds.
-- Audited cryptographic libraries instead of custom cryptographic primitives.
-- Clear separation between consensus code and optional applications or services.
-- Public testnet, extensive adversarial testing, and security review before mainnet.
-
-## Proposed core technology
+## Core protocol direction
 
 | Area | Direction |
 |---|---|
-| Language | C17 |
+| Implementation | Portable C17 |
+| Network purpose | Peer-to-peer electronic cash |
 | Consensus | Proof of Work |
 | PoW hash | SHA-256d |
-| Bitcoin merged mining | AuxPoW |
+| Merged mining | Bitcoin AuxPoW, subject to full specification |
 | Difficulty adjustment | ASERT |
 | Target block interval | 1 second, subject to simulation and validation |
-| Native asset | ZBTC |
+| Native money | ZBTC |
 | Ledger model | UTXO-oriented design |
 | Network | Independent peer-to-peer network |
 
@@ -73,7 +82,7 @@ Planned components:
 
 AuxPoW chain identifiers, commitment encoding, proof-tree rules, parent coinbase validation, target checks, and timestamp constraints require a formal specification and collision/replay analysis before they are frozen.
 
-## Privacy — transparent and shielded transactions
+## Payment privacy
 
 The intended design supports transparent transactions and optional shielded transactions. The privacy direction is inspired by Zcash research and systems; it is not a claim that ZBTC already implements Zcash functionality.
 
@@ -82,7 +91,7 @@ Research and engineering areas include:
 - Shielded notes and commitments.
 - Nullifiers and double-spend prevention.
 - Zero-knowledge proof generation and verification.
-- Encrypted note data and wallet scanning.
+- Encrypted payment data and wallet scanning.
 - Viewing keys and recovery workflows.
 - Transparent/shielded value flows and fee handling.
 - Proof-system assumptions, performance, and auditability.
@@ -91,7 +100,7 @@ The proof system and cryptographic dependencies must be selected through securit
 
 ## ZBTC-Q — post-quantum roadmap
 
-ZBTC-Q is the project's planned cryptographic-agility and post-quantum migration initiative. It is a roadmap, not a statement that the current bootstrap or network is quantum-resistant.
+ZBTC-Q is the planned cryptographic-agility and post-quantum migration initiative for protecting ownership and transfer of money over the long term. It is a roadmap, not a statement that the current bootstrap or network is quantum-resistant.
 
 Research candidates include:
 
@@ -100,26 +109,20 @@ Research candidates include:
 - Versioned key, address, and transaction formats.
 - Hybrid classical/post-quantum migration paths.
 - Wallet compatibility, key rotation, backup, and recovery.
-- Review of privacy-proof and note-encryption assumptions under quantum threat models.
+- Review of privacy-proof and payment-encryption assumptions under quantum threat models.
 
 Algorithm selection, parameter sets, hybrid construction, and activation rules require independent cryptographic analysis.
 
-## Planned software
+## Supporting software
 
-- Full node.
-- Independent ZBTC wallet.
-- Command-line wallet and node tools.
-- RPC interface.
-- Block explorer.
-- Mining software and merged-mining integration.
-- Android wallet support as a later ecosystem milestone.
+The project may provide a full node, wallet, command-line tools, RPC interface, explorer, and mining software. These are supporting tools for using, securing, and verifying ZBTC as money; they are not separate product goals or general-purpose platform features.
 
-These are planned components; they are not represented as implemented in the current bootstrap.
+These components are planned and are not represented as implemented in the current bootstrap.
 
 ## Development roadmap
 
-1. Consolidate requirements and freeze versioned protocol specifications.
-2. Strengthen C17 foundation, error handling, byte utilities, and test infrastructure.
+1. Consolidate monetary requirements and freeze versioned protocol specifications.
+2. Strengthen the C17 foundation, error handling, byte utilities, and test infrastructure.
 3. Implement canonical serialization and audited cryptographic adapters.
 4. Implement transaction primitives and UTXO state.
 5. Implement block/header validation and chain-state management.
@@ -128,13 +131,13 @@ These are planned components; they are not represented as implemented in the cur
 8. Specify and implement AuxPoW validation and merged-mining tests.
 9. Finalize genesis, network identifiers, address formats, and monetary issuance.
 10. Implement peer-to-peer networking, synchronization, and reorganization handling.
-11. Implement wallet, RPC, CLI, and explorer interfaces.
-12. Research and integrate an audited shielded-transaction proof system.
-13. Develop and test ZBTC-Q migration architecture.
+11. Implement wallet, RPC, CLI, and explorer support for holding and transferring ZBTC.
+12. Research and integrate an audited shielded-payment proof system.
+13. Develop and test the ZBTC-Q migration architecture.
 14. Launch public testnet and conduct stress, fuzz, and adversarial testing.
 15. Complete independent security review and mainnet-readiness assessment.
 
-## Security and contribution principles
+## Security and engineering principles
 
 - Use checked arithmetic and bounded parsing.
 - Treat all network input as untrusted.
@@ -149,4 +152,5 @@ These are planned components; they are not represented as implemented in the cur
 
 **Name:** ZBTC  
 **Ticker:** ZBTC  
+**Purpose:** Money — Peer-to-Peer Electronic Cash System  
 **Author:** ROUAISSI AYMEN
