@@ -4,8 +4,11 @@
 
 - Project name: **ZBTC**.
 - Ticker: **ZBTC**.
+- Purpose: **Money — Peer-to-Peer Electronic Cash System**.
 - Author: **ROUAISSI AYMEN**.
-- No tagline has been adopted for ZBTC. Do not reuse slogans belonging to other projects.
+- No separate tagline has been adopted for ZBTC. Do not reuse slogans belonging to other projects.
+
+ZBTC must be presented as money: a peer-to-peer electronic cash system. Its branding must not imply that it is a general-purpose application platform, computing marketplace, or collection of unrelated blockchain services.
 
 ## Official logo
 
