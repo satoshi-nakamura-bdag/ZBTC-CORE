@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08090b">
-<meta name="description" content="ZBTC Web Wallet interface preview. Wallet functions are not yet connected to a live network.">
+<meta name="description" content="ZBTC Web Wallet with an experimental, read-only Testnet node connectivity check.">
 <title>ZBTC Web Wallet</title>
 <style>
 :root{color-scheme:dark;--bg:#08090b;--panel:#12151a;--panel2:#191d24;--line:rgba(255,255,255,.10);--text:#f3f5f8;--muted:#929ba8;--silver:#dce2e9;--accent:#aeb8c5}
@@ -32,8 +32,8 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
 </div></header>
 <main class="shell">
  <div class="heading">
-  <div><div class="eyebrow" data-en="Self-custody interface preview" data-ar="معاينة واجهة الحفظ الذاتي">Self-custody interface preview</div><h1 data-en="ZBTC Web Wallet" data-ar="محفظة ZBTC للويب">ZBTC Web Wallet</h1><p data-en="A first look at the ZBTC wallet experience. The interface is openable, but it is not connected to a blockchain or capable of holding or transferring funds yet." data-ar="نظرة أولى على تجربة محفظة ZBTC. الواجهة قابلة للفتح، لكنها غير متصلة بالبلوكشين ولا تستطيع حفظ الأموال أو تحويلها حالياً.">A first look at the ZBTC wallet experience. The interface is openable, but it is not connected to a blockchain or capable of holding or transferring funds yet.</p></div>
-  <div class="network"><i></i><span data-en="PREVIEW · NOT CONNECTED" data-ar="معاينة · غير متصلة">PREVIEW · NOT CONNECTED</span></div>
+  <div><div class="eyebrow" data-en="Self-custody interface preview" data-ar="معاينة واجهة الحفظ الذاتي">Self-custody interface preview</div><h1 data-en="ZBTC Web Wallet" data-ar="محفظة ZBTC للويب">ZBTC Web Wallet</h1><p data-en="Connect this wallet interface to a ZBTC Testnet node endpoint and verify its network identity. Wallet keys and transactions are not enabled yet." data-ar="اربط واجهة المحفظة بعنوان عقدة ZBTC التجريبية للتحقق من هوية الشبكة. إنشاء المفاتيح والمعاملات غير مفعّل بعد.">Connect this wallet interface to a ZBTC Testnet node endpoint and verify its network identity. Wallet keys and transactions are not enabled yet.</p></div>
+  <div class="network"><i></i><span data-en="TESTNET CONNECTOR · DISCONNECTED" data-ar="موصل Testnet · غير متصل">TESTNET CONNECTOR · DISCONNECTED</span></div>
  </div>
  <div class="layout">
   <div>
@@ -46,8 +46,16 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
    <div class="actions">
     <button class="action primary" type="button" data-action="create" data-en="Create wallet" data-ar="إنشاء محفظة">Create wallet</button>
     <button class="action" type="button" data-action="restore" data-en="Restore wallet" data-ar="استعادة محفظة">Restore wallet</button>
-    <button class="action" type="button" data-action="connect" data-en="Connect" data-ar="اتصال">Connect</button>
+    <button class="action" type="button" id="connectButton" data-en="Connect" data-ar="اتصال">Connect</button>
    </div>
+   <section class="card activity" id="connectionPanel" style="margin-top:15px">
+    <h2 data-en="Testnet node connection" data-ar="الاتصال بعقدة Testnet">Testnet node connection</h2>
+    <p class="sub" data-en="Enter the HTTPS base URL of your own ZBTC node. Local development may use http://localhost or http://127.0.0.1." data-ar="أدخل عنوان HTTPS الأساسي لعقدة ZBTC الخاصة بك. يمكن للتطوير المحلي استخدام localhost أو 127.0.0.1 عبر HTTP.">Enter the HTTPS base URL of your own ZBTC node. Local development may use http://localhost or http://127.0.0.1.</p>
+    <label for="nodeUrl" class="label" style="display:block;margin:16px 0 8px" data-en="Node endpoint" data-ar="عنوان العقدة">Node endpoint</label>
+    <input id="nodeUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://your-testnet-node.example" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b0d11;color:var(--text)">
+    <button class="action primary" id="checkNode" type="button" style="width:100%;margin-top:10px" data-en="Check node connection" data-ar="فحص اتصال العقدة">Check node connection</button>
+    <p id="connectionResult" data-state="idle" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;color:var(--muted)" data-en="No node endpoint configured." data-ar="لم يتم تحديد عنوان عقدة.">No node endpoint configured.</p>
+   </section>
    <section class="card activity">
     <h2 data-en="Recent activity" data-ar="النشاط الأخير">Recent activity</h2>
     <div class="empty"><strong data-en="No activity yet" data-ar="لا يوجد نشاط بعد">No activity yet</strong><span data-en="Transactions will be listed here when wallet and network support are ready." data-ar="ستظهر المعاملات هنا عند اكتمال دعم المحفظة والشبكة.">Transactions will be listed here when wallet and network support are ready.</span></div>
@@ -56,29 +64,38 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
   <aside class="card side">
    <h2 data-en="Wallet status" data-ar="حالة المحفظة">Wallet status</h2>
    <div class="rowline"><span data-en="Wallet" data-ar="المحفظة">Wallet</span><strong data-en="Not created" data-ar="لم تُنشأ">Not created</strong></div>
-   <div class="rowline"><span data-en="Network" data-ar="الشبكة">Network</span><strong>Offline</strong></div>
-   <div class="rowline"><span data-en="Security" data-ar="الأمان">Security</span><strong data-en="Integration pending" data-ar="بانتظار الدمج">Integration pending</strong></div>
+   <div class="rowline"><span data-en="Network" data-ar="الشبكة">Network</span><strong id="networkStatus">Offline</strong></div>
+   <div class="rowline"><span data-en="Node height" data-ar="ارتفاع السلسلة">Node height</span><strong id="nodeHeight">—</strong></div>
+   <div class="rowline"><span data-en="Chain state" data-ar="حالة السلسلة">Chain state</span><strong id="chainState">Unknown</strong></div>
+   <div class="rowline"><span data-en="Security" data-ar="الأمان">Security</span><strong data-en="Wallet integration pending" data-ar="دمج المحفظة قيد التنفيذ">Wallet integration pending</strong></div>
    <div class="divider"></div>
    <h2 data-en="Security first" data-ar="الأمان أولاً">Security first</h2>
-   <p data-en="Never enter a real recovery phrase or private key into this preview. Wallet generation, recovery, secure browser storage, transaction signing and node connectivity have not been implemented here." data-ar="لا تدخل عبارة استرداد حقيقية أو مفتاحاً خاصاً في هذه المعاينة. لم يتم تنفيذ إنشاء المحفظة أو الاستعادة أو التخزين الآمن في المتصفح أو توقيع المعاملات أو الاتصال بالعقد هنا.">Never enter a real recovery phrase or private key into this preview. Wallet generation, recovery, secure browser storage, transaction signing and node connectivity have not been implemented here.</p>
+   <p data-en="Never enter a real recovery phrase or private key into this preview. The node check is read-only. Wallet generation, recovery, secure browser storage, transaction signing and transaction APIs are not implemented." data-ar="لا تدخل عبارة استرداد حقيقية أو مفتاحاً خاصاً في هذه المعاينة. فحص العقدة للقراءة فقط. لم يتم تنفيذ إنشاء المحفظة أو الاستعادة أو التخزين الآمن أو توقيع المعاملات أو واجهات المعاملات.">Never enter a real recovery phrase or private key into this preview. The node check is read-only. Wallet generation, recovery, secure browser storage and transaction signing are not implemented.</p>
   </aside>
  </div>
- <div class="notice"><strong data-en="Development preview only." data-ar="معاينة تطوير فقط.">Development preview only.</strong> <span data-en="The buttons demonstrate the planned wallet flow and do not generate keys, import a seed, connect to a node, or send transactions. Do not use this page to store funds." data-ar="الأزرار تعرض مسار المحفظة المخطط ولا تنشئ مفاتيح أو تستورد عبارة استرداد أو تتصل بعقدة أو ترسل معاملات. لا تستخدم هذه الصفحة لحفظ الأموال.">The buttons demonstrate the planned wallet flow and do not generate keys, import a seed, connect to a node, or send transactions. Do not use this page to store funds.</span></div>
+ <div class="notice"><strong data-en="Development preview only." data-ar="معاينة تطوير فقط.">Development preview only.</strong> <span data-en="The node check only verifies a read-only health response. It does not create keys, import a seed, read balances, or send transactions. Do not use this page to store funds." data-ar="فحص العقدة يتحقق فقط من استجابة حالة للقراءة. لا ينشئ مفاتيح ولا يستورد عبارة استرداد ولا يقرأ الرصيد ولا يرسل معاملات. لا تستخدم هذه الصفحة لحفظ الأموال.">The node check only verifies a read-only health response. It does not create keys, import a seed, read balances, or send transactions. Do not use this page to store funds.</span></div>
 </main>
 <footer class="shell">ZBTC · Peer-to-peer electronic cash · Wallet interface preview</footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="dialog"><h2 id="modalTitle">Wallet functions are not connected yet</h2><p id="modalText">This is an interface preview only. Key generation, recovery, secure storage and blockchain connectivity must be implemented and tested before this wallet can be used.</p><button type="button" id="closeModal">Understood</button></div>
+ <div class="dialog"><h2 id="modalTitle">Wallet functions are not connected yet</h2><p id="modalText">This is an interface preview with a read-only node health check. Wallet key generation, recovery and transactions are not enabled.</p><button type="button" id="closeModal">Understood</button></div>
 </div>
 <script>
 const translations={
- en:{title:"Wallet functions are not connected yet",text:"This is an interface preview only. Key generation, recovery, secure storage and blockchain connectivity must be implemented and tested before this wallet can be used.",close:"Understood",lang:"العربية"},
- ar:{title:"وظائف المحفظة غير مفعّلة بعد",text:"هذه معاينة للواجهة فقط. يجب تنفيذ إنشاء المفاتيح والاستعادة والتخزين الآمن والاتصال بالبلوكشين واختبارها قبل استخدام المحفظة.",close:"فهمت",lang:"English"}
+ en:{title:"Wallet functions are not connected yet",text:"This is an interface preview only. Key generation, recovery, secure storage and blockchain connectivity must be implemented and tested before this wallet can be used.",close:"Understood",lang:"العربية",checking:"Checking node…",connected:"ZBTC Testnet node is reachable. Chain height: ",notReady:"Node is reachable, but chain data is not ready.",failed:"Connection failed. Check the URL, HTTPS, CORS and node health endpoint.",invalid:"Enter a valid HTTPS URL, or localhost for local development.",wrongNetwork:"Endpoint responded, but it is not a ZBTC Testnet node."},
+ ar:{title:"وظائف المحفظة غير مفعّلة بعد",text:"هذه معاينة للواجهة مع فحص حالة العقدة للقراءة فقط. إنشاء المفاتيح والاستعادة والمعاملات غير مفعّلة.",close:"فهمت",lang:"English",checking:"جارٍ فحص العقدة…",connected:"عقدة ZBTC Testnet متاحة. ارتفاع السلسلة: ",notReady:"العقدة متاحة، لكن بيانات السلسلة غير جاهزة.",failed:"فشل الاتصال. تحقق من العنوان وHTTPS وCORS وواجهة health.",invalid:"أدخل عنوان HTTPS صالحاً أو localhost للتطوير المحلي.",wrongNetwork:"استجابت الوجهة، لكنها ليست عقدة ZBTC Testnet."}
 };
 let language="en";
-function setLanguage(next){language=next;document.documentElement.lang=next;document.documentElement.dir=next==="ar"?"rtl":"ltr";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[next]);document.getElementById("langBtn").textContent=translations[next].lang;document.getElementById("modalTitle").textContent=translations[next].title;document.getElementById("modalText").textContent=translations[next].text;document.getElementById("closeModal").textContent=translations[next].close;}
+function setLanguage(next){language=next;document.documentElement.lang=next;document.documentElement.dir=next==="ar"?"rtl":"ltr";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[next]);document.getElementById("langBtn").textContent=translations[next].lang;document.getElementById("modalTitle").textContent=translations[next].title;document.getElementById("modalText").textContent=translations[next].text;document.getElementById("closeModal").textContent=translations[next].close;const result=document.getElementById("connectionResult");if(result.dataset.state==="idle")result.textContent=next==="ar"?"لم يتم تحديد عنوان عقدة.":"No node endpoint configured.";}
 document.getElementById("langBtn").addEventListener("click",()=>setLanguage(language==="en"?"ar":"en"));
 const modal=document.getElementById("modal");
-document.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",()=>modal.classList.add("open")));
+document.querySelectorAll("[data-action]").forEach(button=>{if(button.id!=="connectButton")button.addEventListener("click",()=>modal.classList.add("open"));});
+document.getElementById("connectButton").addEventListener("click",()=>{document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("nodeUrl").focus();});
+const endpointInput=document.getElementById("nodeUrl");
+const resultNode=document.getElementById("connectionResult");
+function setConnectionMessage(message,state){resultNode.textContent=message;resultNode.dataset.state=state;}
+function validNodeUrl(value){try{const u=new URL(value);return (u.protocol==="https:"||(u.protocol==="http:"&&(u.hostname==="localhost"||u.hostname==="127.0.0.1"||u.hostname==="[::1]")))&&!u.username&&!u.password;}catch{return false;}}
+async function checkNode(){const raw=endpointInput.value.trim().replace(new RegExp("/+$"), "");if(!validNodeUrl(raw)){setConnectionMessage(translations[language].invalid,"error");return;}const button=document.getElementById("checkNode");button.disabled=true;button.textContent=translations[language].checking;setConnectionMessage(translations[language].checking,"checking");try{const response=await fetch(raw+"/health",{method:"GET",headers:{Accept:"application/json"},cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(data.service!=="zbtc-node"||data.network!=="testnet"||data.status!=="ok"||typeof data.chain_ready!=="boolean"||!Number.isSafeInteger(data.height)||data.height<0){throw new Error("Unexpected node identity");}document.getElementById("networkStatus").textContent="Testnet · Online";document.getElementById("nodeHeight").textContent=String(data.height);document.getElementById("chainState").textContent=data.chain_ready?"Ready":"Not initialized";document.querySelector(".network span").textContent="ZBTC TESTNET · CONNECTED";setConnectionMessage(data.chain_ready?translations[language].connected+data.height:translations[language].notReady,"success");}catch(error){document.getElementById("networkStatus").textContent="Offline";document.getElementById("nodeHeight").textContent="—";document.getElementById("chainState").textContent="Unknown";document.querySelector(".network span").textContent="TESTNET CONNECTOR · DISCONNECTED";setConnectionMessage(error.message==="Unexpected node identity"?translations[language].wrongNetwork:translations[language].failed,"error");}finally{button.disabled=false;button.textContent=language==="ar"?"فحص اتصال العقدة":"Check node connection";}}
+document.getElementById("checkNode").addEventListener("click",checkNode);
 document.getElementById("closeModal").addEventListener("click",()=>modal.classList.remove("open"));
 modal.addEventListener("click",event=>{if(event.target===modal)modal.classList.remove("open")});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")modal.classList.remove("open")});
