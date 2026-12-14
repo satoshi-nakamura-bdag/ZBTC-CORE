@@ -25,8 +25,6 @@ jobs:
               "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/${path}" \
               --output "source/${path}"
           done
-      - name: Install crypto development dependency
-        run: sudo apt-get update && sudo apt-get install -y libssl-dev
       - name: Configure
         working-directory: source
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
