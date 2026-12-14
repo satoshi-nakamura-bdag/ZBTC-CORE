@@ -72,7 +72,7 @@ No workstream may silently freeze a consensus parameter or introduce a productio
 3. Integrate platform secure storage (Android Keystore and iOS Keychain/Secure Enclave where appropriate).
 4. Implement transaction construction, fee estimation, signing, verification and broadcast through a node RPC interface.
 5. Add receive addresses, QR encode/decode, balance/history, confirmation tracking and safe error states.
-6. Keep developer allocation keys entirely user-controlled. Never commit, upload, log or transmit private keys or seed phrases. The 1,100,000 ZBTC allocation is included within the 21,000,000 cap and has no lockup or vesting.
+6. Keep developer allocation keys entirely user-controlled. Never commit, upload, log or transmit private keys or seed phrases. The 1,100,000 ZBTC allocation is included within the 21,000,000 cap and remains reserved in genesis until the wallet stage, then follows a 12-month lockup from launch and gradual release over the following 36 months. Its wallet must use keys generated and controlled exclusively by the developer.
 
 **Exit gate:** independent key-generation/recovery tests, signing vectors, encrypted-backup tests, platform security review and end-to-end send/receive on a private test network. A UI preview is not a wallet release.
 
