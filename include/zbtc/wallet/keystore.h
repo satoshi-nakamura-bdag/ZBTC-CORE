@@ -14,6 +14,12 @@
 #define ZBTC_WALLET_PASSPHRASE_MAX_SIZE 1024U
 
 /*
+ * Fills output with 32 bytes from OpenSSL's cryptographically secure RNG.
+ * Output remains unchanged if generation fails.
+ */
+bool zbtc_wallet_seed_generate(uint8_t output[ZBTC_WALLET_SEED_SIZE]);
+
+/*
  * Encrypts a 32-byte wallet seed using scrypt and AES-256-GCM.
  * The version-1 KDF parameters are N=32768, r=8, p=1.
  * Passphrases are byte strings; callers must apply their own UI policy.
