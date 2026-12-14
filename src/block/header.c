@@ -69,3 +69,31 @@ bool zbtc_block_header_hash(
 
     return zbtc_sha256d(encoded, sizeof(encoded), output);
 }
+
+bool zbtc_block_header_validate(
+    const zbtc_block_header *header,
+    const zbtc_block_header_context *context)
+{
+    uint8_t target[ZBTC_POW_TARGET_SIZE];
+    uint8_t header_hash[ZBTC_BLOCK_HASH_SIZE];
+
+    if (header == NULL || context == NULL ||
+        context->expected_previous_block_hash == NULL ||
+        context->proof_of_work_limit == NULL ||
+        context->expected_compact_target == 0U ||
+        context->maximum_future_timestamp < context->median_time_past ||
+        memcmp(header->previous_block_hash,
+               context->expected_previous_block_hash,
+               ZBTC_BLOCK_HASH_SIZE) != 0 ||
+        header->timestamp <= context->median_time_past ||
+        header->timestamp > context->maximum_future_timestamp ||
+        header->compact_target != context->expected_compact_target ||
+        !zbtc_compact_target_decode(header->compact_target, target) ||
+        !zbtc_target_is_within_limit(target, context->proof_of_work_limit) ||
+        !zbtc_block_header_hash(header, header_hash) ||
+        !zbtc_pow_hash_meets_target(header_hash, target)) {
+        return false;
+    }
+
+    return true;
+}
