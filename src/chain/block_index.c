@@ -51,6 +51,7 @@ bool zbtc_block_index_add(
     uint8_t block_hash[ZBTC_BLOCK_INDEX_HASH_SIZE])
 {
     uint8_t candidate_hash[ZBTC_BLOCK_INDEX_HASH_SIZE];
+    uint8_t block_work[ZBTC_CHAINWORK_SIZE];
     zbtc_block_index_entry candidate;
     size_t parent_position;
 
@@ -59,7 +60,8 @@ bool zbtc_block_index_add(
         (index->capacity > 0U && index->entries == NULL) ||
         index->count == index->capacity ||
         !zbtc_block_header_hash(header, candidate_hash) ||
-        zbtc_block_index_find_position(index, candidate_hash) != index->count) {
+        zbtc_block_index_find_position(index, candidate_hash) != index->count ||
+        !zbtc_block_work_from_compact(header->compact_target, block_work)) {
         return false;
     }
 
@@ -75,11 +77,16 @@ bool zbtc_block_index_add(
             return false;
         }
         candidate.height = 0U;
+        memcpy(candidate.chainwork, block_work, sizeof(block_work));
     } else {
         parent_position = zbtc_block_index_find_position(
             index, header->previous_block_hash);
         if (parent_position == index->count ||
-            index->entries[parent_position].height == UINT32_MAX) {
+            index->entries[parent_position].height == UINT32_MAX ||
+            !zbtc_chainwork_add(
+                index->entries[parent_position].chainwork,
+                block_work,
+                candidate.chainwork)) {
             return false;
         }
         candidate.height = index->entries[parent_position].height + 1U;
