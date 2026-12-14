@@ -64,12 +64,13 @@ static bool skip_vector(cursor *c, uint64_t count, size_t max_count,
                         size_t max_item)
 {
     uint64_t i;
+    const uint8_t *ignored;
     if (count > (uint64_t)max_count) return false;
     for (i = 0U; i < count; ++i) {
         uint64_t n;
         if (!compact_size(c, &n, NULL) || n > (uint64_t)max_item ||
             n > (uint64_t)(c->length - c->offset) ||
-            !take(c, (size_t)n, &(const uint8_t *){0})) return false;
+            !take(c, (size_t)n, &ignored)) return false;
     }
     return true;
 }
