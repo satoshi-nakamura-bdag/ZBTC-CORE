@@ -37,7 +37,7 @@ This project is implemented independently from the ground up in C17. The former 
 
 **Early engineering foundation. Not mainnet-ready.**
 
-The repository currently contains a C17 build, byte and serialization utilities, draft transaction encoding/decoding and identifier hashing, a bounded in-memory UTXO value-accounting prototype, shared error codes, checked integer arithmetic, an OpenSSL-backed SHA-256d adapter, draft block-header and Merkle primitives, compact proof-of-work target conversion, and unit tests. These are development primitives, not a functioning blockchain node. Transaction authorization, persistent ledger state, contextual block validation, difficulty adjustment, AuxPoW, chain selection, networking, wallets, privacy, and post-quantum components remain to be specified, implemented, and independently tested.
+The repository currently contains a C17 build, byte and serialization utilities, draft transaction encoding/decoding and identifier hashing, a bounded in-memory UTXO value-accounting prototype, shared error codes, checked integer arithmetic, an OpenSSL-backed SHA-256d adapter, draft block-header and Merkle primitives, compact proof-of-work target conversion, a parameterized draft ASERT calculation, and unit tests. These are development primitives, not a functioning blockchain node. Transaction authorization, persistent ledger state, contextual block validation, difficulty adjustment, AuxPoW, chain selection, networking, wallets, privacy, and post-quantum components remain to be specified, implemented, and independently tested.
 
 The current engineering baseline and release gates are documented in [Project Foundation](docs/SPECIFICATIONS/PROJECT_FOUNDATION.md).
 
