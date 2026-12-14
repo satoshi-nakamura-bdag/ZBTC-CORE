@@ -69,7 +69,7 @@ bool zbtc_transaction_serialize(
     size_t i;
 
     if (written == NULL || !zbtc_transaction_is_valid(transaction) ||
-        output == NULL || output_capacity > ZBTC_TX_MAX_SERIALIZED_SIZE ||
+        output == NULL ||
         !zbtc_writer_init(&writer, output, output_capacity)) {
         return false;
     }
