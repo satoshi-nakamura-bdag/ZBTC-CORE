@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "zbtc/block/header.h"
-#include "zbtc/crypto/hash.h"
+#include "zbtc/crypto/hash.h"\n#include "zbtc/pow/target.h"
 
 int main(void)
 {
@@ -12,6 +12,10 @@ int main(void)
     uint8_t encoded[ZBTC_BLOCK_HEADER_SERIALIZED_SIZE];
     uint8_t header_hash[ZBTC_BLOCK_HASH_SIZE];
     uint8_t expected_hash[ZBTC_BLOCK_HASH_SIZE];
+    uint8_t pow_limit[ZBTC_POW_TARGET_SIZE];
+    uint8_t expected_previous[ZBTC_BLOCK_HASH_SIZE];
+    zbtc_block_header_context context;
+    uint32_t nonce;
 
     header.version = 1U;
     header.previous_block_hash[0] = 0x12U;
