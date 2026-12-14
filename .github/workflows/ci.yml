@@ -8,12 +8,21 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Download source archive
+      - name: Download source files for the triggering commit
         run: |
+          set -eu
           mkdir -p source
-          curl --fail --location --retry 3 \
-            https://codeload.github.com/satoshi-nakamura-bdag/ZBTC-CORE/tar.gz/${GITHUB_SHA} \
-            | tar -xz --strip-components=1 -C source
+          for path in \
+            CMakeLists.txt \
+            src/bytes.c src/serialization.c src/transaction.c src/utxo.c src/version.c src/main.c \
+            include/zbtc/bytes.h include/zbtc/serialization.h include/zbtc/transaction.h include/zbtc/utxo.h include/zbtc/version.h \
+            tests/test_core.c
+          do
+            mkdir -p "source/$(dirname "$path")"
+            curl --fail --location --retry 3 \
+              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/${path}" \
+              --output "source/${path}"
+          done
       - name: Configure
         working-directory: source
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
