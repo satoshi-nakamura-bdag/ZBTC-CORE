@@ -1,7 +1,10 @@
 # ZBTC — Independent Proof-of-Work Blockchain
 
+<p align="center">
+  <img src="assets/zb-logo.svg" alt="Official ZBTC logo" width="220" />
+</p>
+
 **Ticker:** ZBTC  
-**Tagline:** Power to the Network. Opportunity for Everyone.  
 **Implementation language:** C17  
 **Project type:** Independent Layer 1 Proof-of-Work blockchain
 
@@ -146,5 +149,4 @@ These are planned components; they are not represented as implemented in the cur
 
 **Name:** ZBTC  
 **Ticker:** ZBTC  
-**Tagline:** Power to the Network. Opportunity for Everyone.  
 **Author:** ROUAISSI AYMEN
