@@ -1,6 +1,7 @@
 #include "zbtc/transaction.h"
 
 #include "zbtc/serialization.h"
+#include "zbtc/crypto/hash.h"
 
 static bool zbtc_tx_inputs_are_unique(const zbtc_transaction *transaction)
 {
@@ -199,4 +200,23 @@ bool zbtc_transaction_deserialize(
     *transaction = candidate;
     *consumed = reader.offset;
     return true;
+}
+
+bool zbtc_transaction_id(
+    const zbtc_transaction *transaction,
+    uint8_t *serialized_scratch,
+    size_t scratch_capacity,
+    uint8_t transaction_id[ZBTC_TX_ID_SIZE])
+{
+    size_t serialized_length = 0U;
+
+    if (serialized_scratch == NULL || transaction_id == NULL ||
+        !zbtc_transaction_serialize(
+            transaction, serialized_scratch, scratch_capacity,
+            &serialized_length)) {
+        return false;
+    }
+
+    return zbtc_sha256d(
+        serialized_scratch, serialized_length, transaction_id);
 }
