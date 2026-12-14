@@ -49,12 +49,11 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
     <button class="action" type="button" id="connectButton" data-en="Connect" data-ar="اتصال">Connect</button>
    </div>
    <section class="card activity" id="connectionPanel" style="margin-top:15px">
-    <h2 data-en="Testnet node connection" data-ar="الاتصال بعقدة Testnet">Testnet node connection</h2>
-    <p class="sub" data-en="Enter the HTTPS base URL of your own ZBTC node. Local development may use http://localhost or http://127.0.0.1." data-ar="أدخل عنوان HTTPS الأساسي لعقدة ZBTC الخاصة بك. يمكن للتطوير المحلي استخدام localhost أو 127.0.0.1 عبر HTTP.">Enter the HTTPS base URL of your own ZBTC node. Local development may use http://localhost or http://127.0.0.1.</p>
-    <label for="nodeUrl" class="label" style="display:block;margin:16px 0 8px" data-en="Node endpoint" data-ar="عنوان العقدة">Node endpoint</label>
-    <input id="nodeUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://your-testnet-node.example" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b0d11;color:var(--text)">
-    <button class="action primary" id="checkNode" type="button" style="width:100%;margin-top:10px" data-en="Check node connection" data-ar="فحص اتصال العقدة">Check node connection</button>
-    <p id="connectionResult" data-state="idle" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;color:var(--muted)" data-en="No node endpoint configured." data-ar="لم يتم تحديد عنوان عقدة.">No node endpoint configured.</p>
+    <h2 data-en="ZBTC peer-to-peer network" data-ar="شبكة ZBTC اللامركزية">ZBTC peer-to-peer network</h2>
+    <p class="sub" data-en="Direct browser peer connectivity is not available yet. The node TCP transport exists, but browser-compatible WebSocket transport, peer discovery and live bootstrap peers are not deployed." data-ar="الاتصال المباشر من المتصفح غير متاح بعد. توجد طبقة TCP للعقد، لكن نقل WebSocket المتوافق مع المتصفح واكتشاف الأقران وعقد الانضمام لم تُنشر بعد.">Direct browser peer connectivity is not available yet. The node TCP transport exists, but browser-compatible WebSocket transport, peer discovery and live bootstrap peers are not deployed.</p>
+    <div class="rowline"><span data-en="Network transport" data-ar="نقل الشبكة">Network transport</span><strong data-en="Not deployed" data-ar="غير منشور">Not deployed</strong></div>
+    <div class="rowline"><span data-en="Peer discovery" data-ar="اكتشاف الأقران">Peer discovery</span><strong data-en="Pending" data-ar="قيد التنفيذ">Pending</strong></div>
+    <p id="connectionResult" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;color:var(--muted)" data-en="No node URL is required in this wallet preview." data-ar="لا يتطلب هذا الإصدار إدخال عنوان عقدة يدويًا.">No node URL is required in this wallet preview.</p>
    </section>
    <section class="card activity">
     <h2 data-en="Recent activity" data-ar="النشاط الأخير">Recent activity</h2>
@@ -77,30 +76,130 @@ footer{text-align:center;color:#747e8b;font-size:10px;padding:0 0 28px}
 </main>
 <footer class="shell">ZBTC · Peer-to-peer electronic cash · Wallet interface preview</footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="dialog"><h2 id="modalTitle">Wallet functions are not connected yet</h2><p id="modalText">This is an interface preview with a read-only node health check. Wallet key generation, recovery and transactions are not enabled.</p><button type="button" id="closeModal">Understood</button></div>
+ <div class="dialog">
+  <h2 id="modalTitle">Create encrypted ZBTC key backup</h2>
+  <p id="modalText">A new Ed25519 keypair will be generated locally in this browser. Your private key will be encrypted before the backup is downloaded.</p>
+  <label for="walletPassphrase" class="label" style="display:block;margin:16px 0 8px">Backup passphrase</label>
+  <input id="walletPassphrase" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b0d11;color:var(--text)">
+  <label for="walletPassphraseConfirm" class="label" id="confirmLabel" style="display:block;margin:12px 0 8px">Confirm passphrase</label>
+  <input id="walletPassphraseConfirm" type="password" autocomplete="new-password" placeholder="Repeat passphrase" style="width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0b0d11;color:var(--text)">
+  <p id="walletModalStatus" role="status" aria-live="polite" style="margin-top:12px;min-height:20px;color:#c9c1b2"></p>
+  <button type="button" id="walletSubmit">Generate encrypted backup</button>
+  <button type="button" id="closeModal" style="background:#242a33;color:#e6eaf0;margin-top:9px">Cancel</button>
+ </div>
 </div>
+<input id="walletBackupFile" type="file" accept="application/json,.json" hidden>
 <script>
-const translations={
- en:{title:"Wallet functions are not connected yet",text:"This is an interface preview only. Key generation, recovery, secure storage and blockchain connectivity must be implemented and tested before this wallet can be used.",close:"Understood",lang:"العربية",checking:"Checking node…",connected:"ZBTC Testnet node is reachable. Chain height: ",notReady:"Node is reachable, but chain data is not ready.",failed:"Connection failed. Check the URL, HTTPS, CORS and node health endpoint.",invalid:"Enter a valid HTTPS URL, or localhost for local development.",wrongNetwork:"Endpoint responded, but it is not a ZBTC Testnet node."},
- ar:{title:"وظائف المحفظة غير مفعّلة بعد",text:"هذه معاينة للواجهة مع فحص حالة العقدة للقراءة فقط. إنشاء المفاتيح والاستعادة والمعاملات غير مفعّلة.",close:"فهمت",lang:"English",checking:"جارٍ فحص العقدة…",connected:"عقدة ZBTC Testnet متاحة. ارتفاع السلسلة: ",notReady:"العقدة متاحة، لكن بيانات السلسلة غير جاهزة.",failed:"فشل الاتصال. تحقق من العنوان وHTTPS وCORS وواجهة health.",invalid:"أدخل عنوان HTTPS صالحاً أو localhost للتطوير المحلي.",wrongNetwork:"استجابت الوجهة، لكنها ليست عقدة ZBTC Testnet."}
-};
-let language="en";
-function setLanguage(next){language=next;document.documentElement.lang=next;document.documentElement.dir=next==="ar"?"rtl":"ltr";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[next]);document.getElementById("langBtn").textContent=translations[next].lang;document.getElementById("modalTitle").textContent=translations[next].title;document.getElementById("modalText").textContent=translations[next].text;document.getElementById("closeModal").textContent=translations[next].close;const result=document.getElementById("connectionResult");if(result.dataset.state==="idle")result.textContent=next==="ar"?"لم يتم تحديد عنوان عقدة.":"No node endpoint configured.";}
-document.getElementById("langBtn").addEventListener("click",()=>setLanguage(language==="en"?"ar":"en"));
 const modal=document.getElementById("modal");
-document.querySelectorAll("[data-action]").forEach(button=>{if(button.id!=="connectButton")button.addEventListener("click",()=>modal.classList.add("open"));});
-document.getElementById("connectButton").addEventListener("click",openNodeConnection);
-function openNodeConnection(){document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("nodeUrl").focus();}
-document.getElementById("topConnectButton").addEventListener("click",openNodeConnection);
-const endpointInput=document.getElementById("nodeUrl");
-const resultNode=document.getElementById("connectionResult");
-function setConnectionMessage(message,state){resultNode.textContent=message;resultNode.dataset.state=state;}
-function validNodeUrl(value){try{const u=new URL(value);return (u.protocol==="https:"||(u.protocol==="http:"&&(u.hostname==="localhost"||u.hostname==="127.0.0.1"||u.hostname==="[::1]")))&&!u.username&&!u.password;}catch{return false;}}
-async function checkNode(){const raw=endpointInput.value.trim().replace(new RegExp("/+$"), "");if(!validNodeUrl(raw)){setConnectionMessage(translations[language].invalid,"error");return;}const button=document.getElementById("checkNode");button.disabled=true;button.textContent=translations[language].checking;setConnectionMessage(translations[language].checking,"checking");try{const response=await fetch(raw+"/health",{method:"GET",headers:{Accept:"application/json"},cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(data.service!=="zbtc-node"||data.network!=="testnet"||data.status!=="ok"||typeof data.chain_ready!=="boolean"||!Number.isSafeInteger(data.height)||data.height<0){throw new Error("Unexpected node identity");}document.getElementById("networkStatus").textContent="Testnet · Reachable";document.getElementById("nodeHeight").textContent=String(data.height);document.getElementById("chainState").textContent=data.chain_ready?"Ready":"Not initialized";document.querySelector(".network span").textContent=data.chain_ready?"ZBTC TESTNET · READY":"ZBTC TESTNET · NODE REACHABLE";setConnectionMessage(data.chain_ready?translations[language].connected+data.height:translations[language].notReady,"success");}catch(error){document.getElementById("networkStatus").textContent="Offline";document.getElementById("nodeHeight").textContent="—";document.getElementById("chainState").textContent="Unknown";document.querySelector(".network span").textContent="TESTNET CONNECTOR · DISCONNECTED";setConnectionMessage(error.message==="Unexpected node identity"?translations[language].wrongNetwork:translations[language].failed,"error");}finally{button.disabled=false;button.textContent=language==="ar"?"فحص اتصال العقدة":"Check node connection";}}
-document.getElementById("checkNode").addEventListener("click",checkNode);
+const modalTitle=document.getElementById("modalTitle");
+const modalText=document.getElementById("modalText");
+const modalStatus=document.getElementById("walletModalStatus");
+const passInput=document.getElementById("walletPassphrase");
+const confirmInput=document.getElementById("walletPassphraseConfirm");
+const confirmLabel=document.getElementById("confirmLabel");
+const submitButton=document.getElementById("walletSubmit");
+const backupInput=document.getElementById("walletBackupFile");
+let walletMode="create";
+let pendingBackup=null;
+let activePrivateKey=null;
+let activePublicKey=null;
+let language="en";
+const translations={
+ en:{titleCreate:"Create encrypted ZBTC key backup",textCreate:"A new Ed25519 keypair will be generated locally in this browser. Your private key will be encrypted before the backup is downloaded.",titleRestore:"Restore encrypted ZBTC backup",textRestore:"Choose the passphrase used when this encrypted backup was created. The private key is decrypted only in this browser session.",pass:"Backup passphrase",confirm:"Confirm passphrase",create:"Generate encrypted backup",restore:"Unlock wallet",cancel:"Cancel",weak:"Use a passphrase with at least 12 characters.",mismatch:"The passphrases do not match.",working:"Generating keypair and encrypting backup…",restoring:"Decrypting and verifying backup…",created:"Encrypted backup downloaded. Keep it safe; the wallet key remains in this browser session only.",restored:"Backup restored. The private key is available in this browser session only.",failed:"Wallet operation failed. Check browser WebCrypto support and the passphrase.",noCrypto:"Secure wallet creation requires HTTPS or localhost and browser WebCrypto.",ready:"Keypair loaded · address format not finalized",notReady:"Wallet not created",network:"Direct browser P2P is not deployed yet.",wrongFile:"Invalid or unsupported ZBTC backup file."},
+ ar:{titleCreate:"إنشاء نسخة مشفرة لمحفظة ZBTC",textCreate:"سيتم إنشاء زوج مفاتيح Ed25519 محليًا في المتصفح. يُشفّر المفتاح الخاص قبل تنزيل النسخة الاحتياطية.",titleRestore:"استعادة نسخة ZBTC المشفرة",textRestore:"أدخل عبارة المرور المستخدمة عند إنشاء النسخة. لن يُفك تشفير المفتاح إلا داخل جلسة المتصفح هذه.",pass:"عبارة مرور النسخة",confirm:"تأكيد عبارة المرور",create:"إنشاء نسخة مشفرة",restore:"فتح المحفظة",cancel:"إلغاء",weak:"استخدم عبارة مرور من 12 حرفًا على الأقل.",mismatch:"عبارتا المرور غير متطابقتين.",working:"جارٍ إنشاء المفاتيح وتشفير النسخة…",restoring:"جارٍ فك التشفير والتحقق…",created:"تم تنزيل النسخة المشفرة. احتفظ بها؛ المفتاح يبقى في جلسة المتصفح الحالية فقط.",restored:"تمت استعادة النسخة. المفتاح متاح في جلسة المتصفح الحالية فقط.",failed:"فشلت العملية. تحقق من دعم WebCrypto وعبارة المرور.",noCrypto:"إنشاء المحفظة الآمن يتطلب HTTPS أو localhost ودعم WebCrypto.",ready:"المفاتيح جاهزة · صيغة العنوان لم تعتمد بعد",notReady:"لم تُنشأ المحفظة",network:"اتصال P2P المباشر من المتصفح لم يُنشر بعد.",wrongFile:"ملف النسخة غير صالح أو غير مدعوم."}
+};
+const t=()=>translations[language];
+function setLanguage(next){
+ language=next;document.documentElement.lang=next;document.documentElement.dir=next==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.textContent=el.dataset[next]);
+ document.getElementById("langBtn").textContent=next==="ar"?"English":"العربية";
+}
+document.getElementById("langBtn").addEventListener("click",()=>setLanguage(language==="en"?"ar":"en"));
+function openWalletDialog(mode){
+ walletMode=mode;pendingBackup=null;modalTitle.textContent=mode==="create"?t().titleCreate:t().titleRestore;
+ modalText.textContent=mode==="create"?t().textCreate:t().textRestore;
+ document.querySelector('label[for="walletPassphrase"]').textContent=t().pass;
+ confirmInput.hidden=mode!=="create";confirmLabel.hidden=mode!=="create";
+ passInput.value="";confirmInput.value="";modalStatus.textContent="";
+ submitButton.textContent=mode==="create"?t().create:t().restore;modal.classList.add("open");
+}
+document.querySelector('[data-action="create"]').addEventListener("click",()=>openWalletDialog("create"));
+document.querySelector('[data-action="restore"]').addEventListener("click",()=>backupInput.click());
+backupInput.addEventListener("change",async()=>{
+ const file=backupInput.files&&backupInput.files[0];backupInput.value="";
+ if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(parsed.format!=="ZBTC-WEB-KEYSTORE-V1"||parsed.kdf!=="PBKDF2-SHA256"||parsed.cipher!=="AES-256-GCM")throw new Error("format");
+  pendingBackup=parsed;openWalletDialog("restore");
+ }catch{document.getElementById("connectionResult").textContent=t().wrongFile;}
+});
+function bytesToBase64(bytes){let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);}
+function base64ToBytes(value){const binary=atob(value);const out=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)out[i]=binary.charCodeAt(i);return out;}
+function hex(bytes){return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");}
+async function deriveEncryptionKey(passphrase,salt){
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(passphrase),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+function downloadBackup(json){
+ const blob=new Blob([JSON.stringify(json,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="zbtc-wallet-backup.json";link.click();URL.revokeObjectURL(url);
+}
+async function createWallet(passphrase){
+ if(!globalThis.crypto||!crypto.subtle||!crypto.getRandomValues)throw new Error("crypto");
+ const pair=await crypto.subtle.generateKey({name:"Ed25519"},true,["sign","verify"]);
+ const privateBytes=new Uint8Array(await crypto.subtle.exportKey("pkcs8",pair.privateKey));
+ const publicBytes=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey));
+ const salt=crypto.getRandomValues(new Uint8Array(16));const iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await deriveEncryptionKey(passphrase,salt);
+ const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,privateBytes));
+ const backup={format:"ZBTC-WEB-KEYSTORE-V1",kdf:"PBKDF2-SHA256",iterations:600000,cipher:"AES-256-GCM",salt:bytesToBase64(salt),iv:bytesToBase64(iv),ciphertext:bytesToBase64(ciphertext),publicKey:hex(publicBytes)};
+ const nonExtractable=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
+ activePrivateKey=nonExtractable;activePublicKey=publicBytes;
+ privateBytes.fill(0);downloadBackup(backup);
+}
+async function restoreWallet(passphrase,backup){
+ if(!globalThis.crypto||!crypto.subtle)throw new Error("crypto");
+ if(backup.iterations!==600000)throw new Error("format");
+ const salt=base64ToBytes(backup.salt),iv=base64ToBytes(backup.iv),ciphertext=base64ToBytes(backup.ciphertext);
+ if(salt.length!==16||iv.length!==12||ciphertext.length<48||ciphertext.length>4096)throw new Error("format");
+ const key=await deriveEncryptionKey(passphrase,salt);
+ const privateBytes=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ciphertext));
+ const privateKey=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
+ const publicBytes=base64ToBytes(bytesToBase64(new Uint8Array(0)));
+ const publicKeyBytes=Uint8Array.from(backup.publicKey.match(/.{1,2}/g)||[],part=>parseInt(part,16));
+ if(publicKeyBytes.length!==32)throw new Error("format");
+ const publicKey=await crypto.subtle.importKey("raw",publicKeyBytes,{name:"Ed25519"},false,["verify"]);
+ const challenge=crypto.getRandomValues(new Uint8Array(32));
+ const signature=await crypto.subtle.sign({name:"Ed25519"},privateKey,challenge);
+ if(!await crypto.subtle.verify({name:"Ed25519"},publicKey,signature,challenge))throw new Error("integrity");
+ activePrivateKey=privateKey;activePublicKey=publicKeyBytes;privateBytes.fill(0);challenge.fill(0);
+}
+submitButton.addEventListener("click",async()=>{
+ const pass=passInput.value;
+ if(pass.length<12){modalStatus.textContent=t().weak;return;}
+ if(walletMode==="create"&&pass!==confirmInput.value){modalStatus.textContent=t().mismatch;return;}
+ submitButton.disabled=true;modalStatus.textContent=walletMode==="create"?t().working:t().restoring;
+ try{
+  if(walletMode==="create")await createWallet(pass);else await restoreWallet(pass,pendingBackup);
+  modal.classList.remove("open");document.getElementById("networkStatus").textContent=t().ready;
+  document.getElementById("chainState").textContent=language==="ar"?"غير متصل":"Not connected";
+  document.querySelector(".amount").innerHTML="— <span style='font-size:.48em;letter-spacing:0'>ZBTC</span>";
+  document.querySelector(".pill").textContent="KEYPAIR READY · NO FUNDS";
+  document.querySelector('.rowline strong[data-en="Not created"]').textContent=language==="ar"?"تم تحميل المفاتيح":"Keypair loaded";
+  document.getElementById("connectionResult").textContent=t().network;
+  document.getElementById("modalText").textContent=walletMode==="create"?t().created:t().restored;
+  document.getElementById("modalText").textContent=walletMode==="create"?t().created:t().restored;
+  modalTitle.textContent=language==="ar"?"تم تجهيز المفاتيح":"Keypair ready";
+ }catch(error){modalStatus.textContent=error.message==="crypto"?t().noCrypto:t().failed;}
+ finally{submitButton.disabled=false;}
+});
+document.getElementById("connectButton").addEventListener("click",()=>document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"}));
+document.getElementById("topConnectButton").addEventListener("click",()=>document.getElementById("connectionPanel").scrollIntoView({behavior:"smooth",block:"center"}));
 document.getElementById("closeModal").addEventListener("click",()=>modal.classList.remove("open"));
 modal.addEventListener("click",event=>{if(event.target===modal)modal.classList.remove("open")});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")modal.classList.remove("open")});
+window.addEventListener("beforeunload",()=>{activePrivateKey=null;activePublicKey=null;});
 </script>
 </body>
 </html>
