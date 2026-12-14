@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(ZBTC_Core VERSION 0.1.0 LANGUAGES C)
 
+find_package(OpenSSL 3.0 REQUIRED COMPONENTS Crypto)
+
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -10,6 +12,7 @@ option(ZBTC_BUILD_TESTS "Build ZBTC unit tests" ON)
 add_library(zbtc_core
     src/base/error.c
     src/base/checked.c
+    src/crypto/sha256.c
     src/bytes.c
     src/serialization.c
     src/transaction.c
@@ -17,6 +20,7 @@ add_library(zbtc_core
     src/version.c
 )
 target_include_directories(zbtc_core PUBLIC include)
+target_link_libraries(zbtc_core PUBLIC OpenSSL::Crypto)
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options(
@@ -38,4 +42,8 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-base-tests tests/unit/test_base.c)
     target_link_libraries(zbtc-base-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-base-tests COMMAND zbtc-base-tests)
+
+    add_executable(zbtc-crypto-tests tests/unit/test_crypto.c)
+    target_link_libraries(zbtc-crypto-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-crypto-tests COMMAND zbtc-crypto-tests)
 endif()
