@@ -66,4 +66,11 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-asert-tests tests/unit/test_asert.c)
     target_link_libraries(zbtc-asert-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-asert-tests COMMAND zbtc-asert-tests)
+
+    add_executable(zbtc-asert-vector-tests tests/unit/test_asert_vectors.c)
+    target_link_libraries(zbtc-asert-vector-tests PRIVATE zbtc_core)
+    target_compile_definitions(zbtc-asert-vector-tests PRIVATE
+        ZBTC_ASERT_VECTOR_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/asert"
+    )
+    add_test(NAME zbtc-asert-vector-tests COMMAND zbtc-asert-vector-tests)
 endif()
