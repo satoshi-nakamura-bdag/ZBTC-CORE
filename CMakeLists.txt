@@ -16,6 +16,7 @@ add_library(zbtc_core
     src/bitcoin/coinbase.c
     src/bitcoin/auxpow.c
     src/block/header.c
+    src/block/block.c
     src/block/merkle.c
     src/pow/target.c
     src/difficulty/asert.c
@@ -56,6 +57,10 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-block-header-tests tests/unit/test_block_header.c)
     target_link_libraries(zbtc-block-header-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-block-header-tests COMMAND zbtc-block-header-tests)
+
+    add_executable(zbtc-block-commitment-tests tests/unit/test_block_commitments.c)
+    target_link_libraries(zbtc-block-commitment-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-block-commitment-tests COMMAND zbtc-block-commitment-tests)
 
     add_executable(zbtc-pow-target-tests tests/unit/test_pow_target.c)
     target_link_libraries(zbtc-pow-target-tests PRIVATE zbtc_core)
