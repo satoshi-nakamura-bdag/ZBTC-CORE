@@ -66,13 +66,19 @@ int main(void)
             1U, tx_inputs, 2U, tx_outputs, 2U, 0U
         };
         uint8_t tx_encoded[256];
+        static uint8_t oversized_tx_buffer[ZBTC_TX_MAX_SERIALIZED_SIZE + 1U];
         size_t tx_written = 0U;
+        size_t oversized_tx_written = 0U;
         (void)txid_a;
         (void)txid_b;
         assert(zbtc_transaction_is_valid(&tx));
         assert(zbtc_transaction_serialize(
             &tx, tx_encoded, sizeof(tx_encoded), &tx_written));
         assert(tx_written > 0U);
+        assert(zbtc_transaction_serialize(
+            &tx, oversized_tx_buffer, sizeof(oversized_tx_buffer),
+            &oversized_tx_written));
+        assert(oversized_tx_written == tx_written);
         {
             uint8_t transaction_id[ZBTC_TX_ID_SIZE];
             uint8_t expected_id[ZBTC_TX_ID_SIZE];
