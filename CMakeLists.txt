@@ -19,7 +19,7 @@ add_library(zbtc_core
 target_include_directories(zbtc_core PUBLIC include)
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(zbtc_core PRIVATE
+    add_compile_options(
         -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
         -Wshadow -Wstrict-prototypes -Wmissing-prototypes
         -Werror
