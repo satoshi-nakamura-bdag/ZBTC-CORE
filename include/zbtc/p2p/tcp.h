@@ -14,6 +14,19 @@ int zbtc_p2p_tcp_connect(
     uint16_t port,
     uint32_t timeout_ms);
 
+/*
+ * Binds and listens for inbound TCP peers. A null bind_host listens on all
+ * local interfaces. Port zero requests an OS-assigned ephemeral port.
+ * Backlog is limited to 1..128. Returns a listening descriptor or -1.
+ */
+int zbtc_p2p_tcp_listen(
+    const char *bind_host,
+    uint16_t port,
+    int backlog);
+
+/* Accepts one inbound connection before timeout_ms expires. */
+int zbtc_p2p_tcp_accept(int listener_fd, uint32_t timeout_ms);
+
 /* Sends exactly one encoded ZBTC frame before the timeout expires. */
 bool zbtc_p2p_tcp_send_frame(
     int socket_fd,
