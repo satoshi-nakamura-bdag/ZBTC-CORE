@@ -21,7 +21,7 @@ A milestone is complete only when its implementation, tests, documentation, and 
 | Wallet and payment | In progress | Encrypted 32-byte seed keystore | Key derivation, signing, addresses, transaction construction, backup/recovery, wallet UI, QR/NFC integration |
 | Privacy | Research | Design direction documented | Protocol choice, audited proof system, wallet integration, threat model and performance testing |
 | ZBTC-Q | Research | Post-quantum migration and crypto-agility direction documented | Hybrid key formats, standardized algorithms, interoperability, audits and migration plan |
-| Public testnet | Not started | None | Genesis/test parameters, bootstrap nodes, monitoring, faucets, stress/fuzz/adversarial tests |
+| Public testnet | Blocked — release gate documented | Component-level foundations only | Complete the mandatory gates in `docs/TESTNET_RELEASE.md`; do not publish a tag or binaries before a working multi-node network is demonstrated |
 | Security review and Mainnet | Not started | CI with strict warnings and ASan/UBSan | Independent audit, remediation, reproducible releases, operational readiness and launch review |
 
 ## Parallel execution rules
