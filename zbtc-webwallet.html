@@ -166,9 +166,8 @@ async function restoreWallet(passphrase,backup){
  const key=await deriveEncryptionKey(passphrase,salt);
  const privateBytes=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ciphertext));
  const privateKey=await crypto.subtle.importKey("pkcs8",privateBytes,{name:"Ed25519"},false,["sign"]);
- const publicBytes=base64ToBytes(bytesToBase64(new Uint8Array(0)));
- const publicKeyBytes=Uint8Array.from(backup.publicKey.match(/.{1,2}/g)||[],part=>parseInt(part,16));
- if(publicKeyBytes.length!==32)throw new Error("format");
+ if(typeof backup.publicKey!=="string"||!/^[0-9a-f]{64}$/i.test(backup.publicKey))throw new Error("format");
+ const publicKeyBytes=Uint8Array.from(backup.publicKey.match(/.{2}/g),part=>parseInt(part,16));
  const publicKey=await crypto.subtle.importKey("raw",publicKeyBytes,{name:"Ed25519"},false,["verify"]);
  const challenge=crypto.getRandomValues(new Uint8Array(32));
  const signature=await crypto.subtle.sign({name:"Ed25519"},privateKey,challenge);
