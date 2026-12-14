@@ -37,7 +37,7 @@ A milestone is complete only when its implementation, tests, documentation, and 
 - Maximum supply: 21,000,000 ZBTC.
 - Precision: 8 decimal places; 100,000,000 base units per ZBTC.
 - Developer allocation: 1,100,000 ZBTC within the maximum supply.
-- The developer allocation has no lockup, no vesting, and no delayed release. It must remain controlled by the developer's own keys.
+- The developer allocation remains reserved in genesis until the wallet stage. From launch it has a 12-month lockup, followed by gradual release over the next 36 months. It must remain controlled by a wallet whose keys are generated and held exclusively by the developer.
 - No genesis address or private key may be invented or hard-coded. The final spendable genesis output requires the approved genesis specification and a wallet-generated public key.
 
 ## Mainnet status
