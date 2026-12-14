@@ -199,6 +199,101 @@ int zbtc_p2p_tcp_connect(
     return result_fd;
 }
 
+
+int zbtc_p2p_tcp_listen(
+    const char *bind_host,
+    uint16_t port,
+    int backlog)
+{
+    struct addrinfo hints;
+    struct addrinfo *addresses = NULL;
+    struct addrinfo *address;
+    char service[6];
+    int listener_fd = -1;
+
+    if (backlog < 1 || backlog > 128) {
+        return -1;
+    }
+
+    (void)snprintf(service, sizeof(service), "%u", (unsigned int)port);
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_protocol = IPPROTO_TCP;
+    hints.ai_flags = AI_PASSIVE;
+
+    if (getaddrinfo(bind_host, service, &hints, &addresses) != 0) {
+        return -1;
+    }
+
+    for (address = addresses; address != NULL; address = address->ai_next) {
+        int enabled = 1;
+        int flags;
+        int socket_fd = socket(
+            address->ai_family, address->ai_socktype, address->ai_protocol);
+
+        if (socket_fd < 0) {
+            continue;
+        }
+        if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR,
+                       &enabled, (socklen_t)sizeof(enabled)) != 0 ||
+            bind(socket_fd, address->ai_addr, address->ai_addrlen) != 0 ||
+            listen(socket_fd, backlog) != 0) {
+            (void)close(socket_fd);
+            continue;
+        }
+        flags = fcntl(socket_fd, F_GETFL, 0);
+        if (flags < 0 ||
+            fcntl(socket_fd, F_SETFL, flags | O_NONBLOCK) != 0 ||
+            fcntl(socket_fd, F_SETFD, FD_CLOEXEC) != 0) {
+            (void)close(socket_fd);
+            continue;
+        }
+        listener_fd = socket_fd;
+        break;
+    }
+
+    freeaddrinfo(addresses);
+    return listener_fd;
+}
+
+int zbtc_p2p_tcp_accept(int listener_fd, uint32_t timeout_ms)
+{
+    int64_t now;
+    int64_t deadline;
+
+    if (listener_fd < 0 || timeout_ms == 0U) {
+        return -1;
+    }
+    now = zbtc_p2p_tcp_now_ms();
+    if (now < 0 || (uint64_t)now > (uint64_t)INT64_MAX - timeout_ms) {
+        return -1;
+    }
+    deadline = now + (int64_t)timeout_ms;
+
+    for (;;) {
+        int accepted_fd;
+        int flags;
+
+        if (!zbtc_p2p_tcp_wait(listener_fd, POLLIN, deadline)) {
+            return -1;
+        }
+        accepted_fd = accept(listener_fd, NULL, NULL);
+        if (accepted_fd >= 0) {
+            flags = fcntl(accepted_fd, F_GETFD, 0);
+            if (flags < 0 ||
+                fcntl(accepted_fd, F_SETFD, flags | FD_CLOEXEC) != 0) {
+                (void)close(accepted_fd);
+                return -1;
+            }
+            return accepted_fd;
+        }
+        if (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK) {
+            return -1;
+        }
+    }
+}
+
 bool zbtc_p2p_tcp_send_frame(
     int socket_fd,
     uint16_t message_type,
