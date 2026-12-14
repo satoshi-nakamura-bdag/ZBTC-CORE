@@ -40,4 +40,13 @@ bool zbtc_block_header_hash(
     const zbtc_block_header *header,
     uint8_t output[ZBTC_BLOCK_HASH_SIZE]);
 
+/*
+ * Contextual checks use caller-derived chain context. The caller must
+ * calculate expected_compact_target and maximum_future_timestamp according
+ * to the active network rules; this function does not select consensus params.
+ */
+bool zbtc_block_header_validate(
+    const zbtc_block_header *header,
+    const zbtc_block_header_context *context);
+
 #endif
