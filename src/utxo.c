@@ -106,6 +106,7 @@ bool zbtc_utxo_apply_transaction(
     }
 
     if (output_total > input_total ||
+        transaction->output_count > set->capacity ||
         set->count - removals > set->capacity - transaction->output_count) {
         return false;
     }
