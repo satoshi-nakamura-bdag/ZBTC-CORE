@@ -63,6 +63,10 @@ if(ZBTC_BUILD_TESTS)
     target_link_libraries(zbtc-merkle-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-merkle-tests COMMAND zbtc-merkle-tests)
 
+    add_executable(zbtc-merkle-branch-tests tests/unit/test_merkle_branch.c)
+    target_link_libraries(zbtc-merkle-branch-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-merkle-branch-tests COMMAND zbtc-merkle-branch-tests)
+
     add_executable(zbtc-asert-tests tests/unit/test_asert.c)
     target_link_libraries(zbtc-asert-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-asert-tests COMMAND zbtc-asert-tests)

@@ -61,3 +61,45 @@ bool zbtc_merkle_root(
     *mutated = has_mutation;
     return true;
 }
+
+bool zbtc_merkle_branch_root(
+    const uint8_t leaf[ZBTC_MERKLE_HASH_SIZE],
+    const uint8_t (*branch)[ZBTC_MERKLE_HASH_SIZE],
+    size_t branch_depth,
+    uint32_t leaf_index,
+    uint8_t root[ZBTC_MERKLE_HASH_SIZE])
+{
+    uint8_t current[ZBTC_MERKLE_HASH_SIZE];
+    size_t level;
+
+    if (leaf == NULL || root == NULL ||
+        branch_depth > ZBTC_MERKLE_MAX_BRANCH_DEPTH ||
+        (branch_depth > 0U && branch == NULL) ||
+        (branch_depth < 32U &&
+         (uint64_t)leaf_index >= (UINT64_C(1) << branch_depth))) {
+        return false;
+    }
+
+    memcpy(current, leaf, sizeof(current));
+
+    for (level = 0U; level < branch_depth; ++level) {
+        uint8_t pair[ZBTC_MERKLE_HASH_SIZE * 2U];
+
+        if (((leaf_index >> (uint32_t)level) & UINT32_C(1)) != 0U) {
+            memcpy(pair, branch[level], ZBTC_MERKLE_HASH_SIZE);
+            memcpy(pair + ZBTC_MERKLE_HASH_SIZE,
+                   current, ZBTC_MERKLE_HASH_SIZE);
+        } else {
+            memcpy(pair, current, ZBTC_MERKLE_HASH_SIZE);
+            memcpy(pair + ZBTC_MERKLE_HASH_SIZE,
+                   branch[level], ZBTC_MERKLE_HASH_SIZE);
+        }
+
+        if (!zbtc_sha256d(pair, sizeof(pair), current)) {
+            return false;
+        }
+    }
+
+    memcpy(root, current, sizeof(current));
+    return true;
+}
