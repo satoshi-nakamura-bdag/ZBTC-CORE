@@ -14,6 +14,7 @@ add_library(zbtc_core
     src/base/checked.c
     src/crypto/sha256.c
     src/bitcoin/coinbase.c
+    src/bitcoin/auxpow.c
     src/block/header.c
     src/block/merkle.c
     src/pow/target.c
@@ -71,6 +72,10 @@ if(ZBTC_BUILD_TESTS)
     add_executable(zbtc-bitcoin-coinbase-tests tests/unit/test_bitcoin_coinbase.c)
     target_link_libraries(zbtc-bitcoin-coinbase-tests PRIVATE zbtc_core)
     add_test(NAME zbtc-bitcoin-coinbase-tests COMMAND zbtc-bitcoin-coinbase-tests)
+
+    add_executable(zbtc-auxpow-tests tests/unit/test_auxpow.c)
+    target_link_libraries(zbtc-auxpow-tests PRIVATE zbtc_core)
+    add_test(NAME zbtc-auxpow-tests COMMAND zbtc-auxpow-tests)
 
     add_executable(zbtc-asert-tests tests/unit/test_asert.c)
     target_link_libraries(zbtc-asert-tests PRIVATE zbtc_core)
