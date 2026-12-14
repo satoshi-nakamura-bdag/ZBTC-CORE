@@ -18,6 +18,20 @@ static const uint8_t zbtc_wallet_magic[8] = {
     'Z', 'B', 'T', 'C', 'W', 'L', 'T', '1'
 };
 
+bool zbtc_wallet_seed_generate(uint8_t output[ZBTC_WALLET_SEED_SIZE])
+{
+    uint8_t generated[ZBTC_WALLET_SEED_SIZE];
+
+    if (output == NULL || RAND_bytes(generated, (int)sizeof(generated)) != 1) {
+        OPENSSL_cleanse(generated, sizeof(generated));
+        return false;
+    }
+
+    memcpy(output, generated, sizeof(generated));
+    OPENSSL_cleanse(generated, sizeof(generated));
+    return true;
+}
+
 static bool zbtc_wallet_passphrase_valid(
     const uint8_t *passphrase,
     size_t passphrase_length)
