@@ -45,6 +45,24 @@ static bool zbtc_wallet_derive_key(
         32U) == 1;
 }
 
+bool zbtc_wallet_generate_seed(uint8_t seed[ZBTC_WALLET_SEED_SIZE])
+{
+    uint8_t generated[ZBTC_WALLET_SEED_SIZE] = {0};
+    bool success = false;
+
+    if (seed == NULL) {
+        return false;
+    }
+
+    if (RAND_bytes(generated, (int)sizeof(generated)) == 1) {
+        memcpy(seed, generated, sizeof(generated));
+        success = true;
+    }
+
+    OPENSSL_cleanse(generated, sizeof(generated));
+    return success;
+}
+
 bool zbtc_wallet_keystore_encrypt(
     const uint8_t seed[ZBTC_WALLET_SEED_SIZE],
     const uint8_t *passphrase,
