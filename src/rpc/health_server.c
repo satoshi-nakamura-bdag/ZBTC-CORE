@@ -232,7 +232,10 @@ bool zbtc_health_server_run(
     int result;
     int reuse_address = 1;
 
-    if (bind_address == NULL || port == NULL || port[0] == '\0') {
+    if (bind_address == NULL || port == NULL || port[0] == '\0' ||
+        (allowed_origin != NULL &&
+         (strchr(allowed_origin, '\r') != NULL ||
+          strchr(allowed_origin, '\n') != NULL))) {
         return false;
     }
 
