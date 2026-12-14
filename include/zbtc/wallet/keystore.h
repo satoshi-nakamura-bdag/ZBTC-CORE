@@ -13,6 +13,9 @@
 #define ZBTC_WALLET_KEYSTORE_SIZE 88U
 #define ZBTC_WALLET_PASSPHRASE_MAX_SIZE 1024U
 
+/* Generates a raw 32-byte seed from the OpenSSL cryptographic RNG. */
+bool zbtc_wallet_generate_seed(uint8_t seed[ZBTC_WALLET_SEED_SIZE]);
+
 /*
  * Encrypts a 32-byte wallet seed using scrypt and AES-256-GCM.
  * The version-1 KDF parameters are N=32768, r=8, p=1.
