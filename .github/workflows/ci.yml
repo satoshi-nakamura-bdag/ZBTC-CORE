@@ -12,7 +12,7 @@ jobs:
         run: |
           mkdir -p source
           curl --fail --location --retry 3 \
-            https://codeload.github.com/satoshi-nakamura-bdag/ZBTC-CORE/tar.gz/refs/heads/main \
+            https://codeload.github.com/satoshi-nakamura-bdag/ZBTC-CORE/tar.gz/${GITHUB_SHA} \
             | tar -xz --strip-components=1 -C source
       - name: Configure
         working-directory: source
