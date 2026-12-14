@@ -1,56 +1,42 @@
-# ZBTC Web Wallet Testnet Connectivity Contract
+# ZBTC Web Wallet Direct P2P Connectivity Contract
 
-## Scope
+## Status
 
-This is the first integration boundary for the ZBTC Web Wallet. It provides a read-only node health check only. It does not imply that a Testnet chain, validating node, wallet key management, balances, or transaction processing is available.
+This document supersedes the earlier health-endpoint-only wallet connectivity proposal. An HTTP health response is not a peer connection and must never be shown as evidence that the wallet is connected to ZBTC.
 
-## Endpoint
+The repository does not yet contain a complete browser P2P client, secure WebSocket peer transport, peer discovery, or a running Testnet. This contract defines the required integration boundary; it does not claim those components are implemented.
 
-The wallet sends:
+## Network architecture
 
-```http
-GET /health
-Accept: application/json
-```
+- Native ZBTC nodes and clients communicate over the versioned ZBTC P2P protocol using TCP.
+- Browser wallets cannot open arbitrary raw TCP sockets. They connect to independently operated ZBTC peers through authenticated, encrypted WebSocket connections (WSS).
+- A WSS endpoint is a transport for the same P2P protocol, not a wallet API or trusted balance service.
+- The peer must expose the same framed message protocol and network identity used by native nodes.
+- The wallet may use multiple independently operated bootstrap peers or DNS seeds for peer discovery. Discovery results are untrusted hints and cannot establish balances, transaction validity, or chain selection.
+- The wallet independently validates headers, proof of work, chain selection, transaction inclusion and relevant proofs before displaying verified state.
 
-The endpoint must be served over HTTPS when accessed from the public GitHub Pages wallet. Plain HTTP is accepted only for localhost development.
+## Required browser transport
 
-A successful response uses this exact JSON shape:
+The browser client must:
 
-```json
-{
-  "service": "zbtc-node",
-  "network": "testnet",
-  "status": "ok",
-  "chain_ready": false,
-  "height": 0
-}
-```
+1. Require WSS for remote peers. Plain WS may be allowed only for an explicitly enabled local development environment.
+2. Negotiate the ZBTC P2P protocol version and Testnet network identity before accepting application messages.
+3. Enforce bounded frame sizes, message types, connection counts, deadlines and reconnect backoff.
+4. Support multiple peers and detect peers that disagree about chain data.
+5. Treat every peer message as untrusted input and validate it locally.
+6. Never send private keys, mnemonic phrases, wallet seeds, backup passphrases or decrypted keystore material to a peer.
+7. Avoid storing secrets in browser localStorage, session logs, URLs, analytics or console output.
 
-- `service` identifies the ZBTC node service.
-- `network` must equal `testnet`.
-- `status` must equal `ok`.
-- `chain_ready` is a boolean indicating whether a usable test chain state has been initialized.
-- `height` is a non-negative safe integer representing the node's validated active-chain height. Until chain validation exists, implementations must not fabricate a positive height.
+## Protocol messages
 
-## Browser security requirements
+The browser transport must carry the versioned native P2P messages, including the handshake and the subsequently specified synchronization and relay messages. Message schemas, size limits, network identifiers and compatibility rules must be frozen in a versioned protocol specification before public Testnet activation.
 
-- Do not expose wallet secrets, private keys, seed phrases, or unrestricted administrative RPC through this endpoint.
-- Do not embed RPC credentials in the static website.
-- Enable CORS only for explicitly approved wallet origins, including the deployed GitHub Pages origin when appropriate.
-- Use HTTPS for remote endpoints.
-- Return `Cache-Control: no-store`.
-- Keep the endpoint read-only and bounded; reject unexpected methods and oversized responses.
-- The wallet uses a short request timeout and does not send cookies or authorization headers.
+No browser-only balance, transaction-signing or wallet-gateway RPC is permitted as a substitute for P2P verification.
 
-## Current implementation status
+## Health and diagnostics
 
-- The web wallet now has an endpoint field and a real `GET /health` connectivity check.
-- It validates the node identity and reports the node's chain readiness and height.
-- The C17 node executable is currently a foundation stub and does not yet provide this HTTP endpoint.
-- TCP P2P framing and handshake primitives do not constitute a running node or a Testnet.
-- The next implementation step is a minimal, bounded HTTP health service in the node, followed by a real initialized Testnet chain and wallet protocol.
+A future node health endpoint may be used by operators for local diagnostics and monitoring only. It is not part of wallet connectivity, peer discovery, consensus, chain synchronization or balance calculation. A health endpoint response must not change the wallet's connected-peer state.
 
-## Safety
+## Release gate
 
-A successful health response proves only that an endpoint answered with the expected identity fields. It does not prove consensus correctness, peer connectivity, chain synchronization, wallet safety, or transaction validity.
+Direct wallet connectivity is complete only when browser WSS peers interoperate with native TCP peers at the P2P message layer, the wallet verifies chain data locally, peer loss/reconnect and malicious-message cases are tested, and end-to-end Testnet send/receive succeeds without transmitting wallet secrets.
