@@ -31,6 +31,39 @@ static uint32_t zbtc_p2p_read_u32(const uint8_t *input)
            ((uint32_t)input[3] << 24U);
 }
 
+zbtc_p2p_frame_status zbtc_p2p_frame_inspect(
+    const uint8_t *buffer,
+    size_t available,
+    size_t *frame_size)
+{
+    uint32_t payload_length;
+    size_t required_size;
+
+    if (frame_size == NULL || (available > 0U && buffer == NULL)) {
+        return ZBTC_P2P_FRAME_INVALID;
+    }
+    if (available < ZBTC_P2P_FRAME_HEADER_SIZE) {
+        return ZBTC_P2P_FRAME_NEED_MORE;
+    }
+    if (memcmp(buffer, ZBTC_P2P_FRAME_MAGIC, 4U) != 0 ||
+        zbtc_p2p_read_u16(buffer + 4U) != ZBTC_P2P_FRAME_VERSION ||
+        zbtc_p2p_read_u16(buffer + 6U) == 0U) {
+        return ZBTC_P2P_FRAME_INVALID;
+    }
+
+    payload_length = zbtc_p2p_read_u32(buffer + 8U);
+    if (payload_length > ZBTC_P2P_MAX_PAYLOAD_SIZE ||
+        (size_t)payload_length > SIZE_MAX - ZBTC_P2P_FRAME_HEADER_SIZE) {
+        return ZBTC_P2P_FRAME_INVALID;
+    }
+
+    required_size = ZBTC_P2P_FRAME_HEADER_SIZE + (size_t)payload_length;
+    *frame_size = required_size;
+    return available >= required_size
+        ? ZBTC_P2P_FRAME_COMPLETE
+        : ZBTC_P2P_FRAME_NEED_MORE;
+}
+
 bool zbtc_p2p_frame_encode(
     uint16_t message_type,
     const uint8_t *payload,
