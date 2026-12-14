@@ -29,8 +29,9 @@ Build compact, premium, self-custody mobile applications with a restrained silve
 - Android UI: Kotlin and Jetpack Compose.
 - iOS UI: Swift and SwiftUI.
 - Native core: shared C library with stable, versioned FFI boundaries.
-- Android key protection: Android Keystore protects a randomly generated wrapping key; encrypted wallet material remains authenticated and versioned.
-- iOS key protection: Keychain and Secure Enclave-backed capabilities where appropriate; do not imply that Secure Enclave stores arbitrary seed material directly.
+- Android key protection: `AndroidWalletBlobStore` wraps an already encrypted wallet-keystore blob with a non-exportable AES-256-GCM key held by Android Keystore and stores the ciphertext in the app's no-backup directory.
+- iOS key protection: `IOSWalletBlobStore` stores an already encrypted wallet-keystore blob in Keychain with `WhenUnlockedThisDeviceOnly` accessibility and synchronizable disabled. Do not imply that Secure Enclave stores arbitrary seed material directly.
+- Both platform adapters accept encrypted keystore bytes only; they must never receive or log a plaintext seed. The existing C keystore primitive provides the passphrase-based encrypted blob format.
 - Networking: wallets talk to verified ZBTC nodes/APIs. They must not trust a single unverified balance or fee response.
 - QR: encode only a versioned ZBTC payment request; never place secret material in QR codes.
 - NFC: later, separately reviewed capability. NFC is not a substitute for transaction authorization.
@@ -46,7 +47,7 @@ Build compact, premium, self-custody mobile applications with a restrained silve
 
 ## Current implementation status
 
-The first Android and iOS commits provide UI foundations only. They intentionally display an unavailable balance and a not-live network state. Action controls are disabled placeholders. Wallet creation, recovery, QR, transaction signing, networking, and biometric protection are not implemented yet.
+The Android and iOS UI shells remain non-functional placeholders. Initial platform storage adapters have now been added: Android Keystore-backed AES-GCM wrapping for an encrypted blob, and iOS Keychain storage for an encrypted blob. These adapters are not yet wired into wallet creation or recovery, and they have not yet been validated with Android/iOS platform builds or device tests. Wallet creation, recovery phrase derivation, address generation, QR, transaction construction/signing, networking, balance/history, and biometric gating are still not implemented. This is not a usable wallet or a production security claim.
 
 ## Desktop follow-up
 
