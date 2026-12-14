@@ -37,10 +37,16 @@ The implementation uses the integer-only `aserti3-2d` cubic fixed-point approxim
 
 Bitcoin Cash's aserti3-2d specification uses a 600-second spacing and 172,800-second half-life. Those values are not inherited by ZBTC. The implementation is parameterized so that ZBTC can evaluate alternatives without silently adopting another network's monetary or consensus parameters.
 
-## Required next validation
+## Conformance validation completed
 
-- Import and adapt the upstream ASERT test vectors.
-- Differential-test against an independent reference implementation.
+- Imported all 12 published Bitcoin Cash Node `aserti3-2d` QA vector runs unchanged under `tests/vectors/asert/`.
+- Added a C17 test that compares the compact target produced by the ZBTC primitive against all 14,000 upstream rows, including negative timestamp offsets.
+- The test passed in the normal CI suite and in the AddressSanitizer/UndefinedBehaviorSanitizer suite (PR #11).
+- The upstream 600-second spacing, 172,800-second half-life, and `0x1d00ffff` proof limit are fixture parameters only; they are not ZBTC consensus parameters.
+
+## Remaining validation before consensus use
+
+- Independently review the arithmetic against the published specification and a second implementation.
 - Simulate target spacing and half-life combinations under hash-rate shocks, timestamp manipulation, and network propagation delay.
 - Test all signed division, shift, saturation, and compact-target boundaries.
 - Freeze exact anchor and timestamp semantics before consensus activation.
