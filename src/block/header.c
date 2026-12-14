@@ -1,6 +1,9 @@
 #include "zbtc/block/header.h"
 
+#include <string.h>
+
 #include "zbtc/crypto/hash.h"
+#include "zbtc/pow/target.h"
 #include "zbtc/serialization.h"
 
 bool zbtc_block_header_serialize(
