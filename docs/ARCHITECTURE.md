@@ -24,7 +24,7 @@ The consensus core must not depend on user-interface code or external services.
 - **difficulty:** ASERT calculation and QA vectors exist; consensus parameters and network simulation are pending.
 - **auxpow:** coinbase parsing and proof/commitment primitives exist; end-to-end block attachment validation and frozen parameters are pending.
 - **chain:** an in-memory connected-header index now records parent links, heights, timestamps, compact targets, and competing branches; consensus validation, cumulative-work fork choice, active-chain selection, reorganization, and persistent chain state are not implemented.
-- **p2p:** bounded transport frame encoding/decoding is implemented; handshake, peer management, discovery, and synchronization are not.
+- **p2p:** bounded transport frame encoding/decoding and a VERSION/VERACK handshake state machine are implemented; socket lifecycle integration, message dispatch, peer discovery, synchronization, encryption/authentication and DoS controls are not.
 - **wallet:** encrypted seed storage is implemented; key derivation, signing, address formats, transaction construction, backup/recovery, and user interfaces are not.
 - **privacy:** shielded-payment design research only; no production shielded transaction implementation.
 - **zbtc-q:** cryptographic-agility and post-quantum migration research only; no claim of current quantum resistance.
