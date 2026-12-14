@@ -186,5 +186,63 @@ int main(void)
         assert(set.entries[0].amount == UINT64_C(40000000));
         assert(!zbtc_utxo_apply_transaction(&set, &spend, new_id));
     }
+
+    {
+        const uint8_t first_id[ZBTC_TX_ID_SIZE] = {0x11U};
+        const uint8_t second_id[ZBTC_TX_ID_SIZE] = {0x22U};
+        const uint8_t missing_id[ZBTC_TX_ID_SIZE] = {0x33U};
+        const uint8_t result_id[ZBTC_TX_ID_SIZE] = {0x44U};
+        const uint8_t script[] = {0x51U};
+        zbtc_utxo_entry storage[4];
+        zbtc_utxo_set set;
+        size_t position = 0U;
+        const zbtc_tx_input valid_inputs[2] = {
+            {{0x11U}, 0U},
+            {{0x22U}, 1U}
+        };
+        const zbtc_tx_output valid_outputs[1] = {
+            {UINT64_C(45000000), {script, sizeof(script)}}
+        };
+        const zbtc_transaction valid_spend = {
+            1U, valid_inputs, 2U, valid_outputs, 1U, 0U
+        };
+        const zbtc_tx_input missing_inputs[2] = {
+            {{0x11U}, 0U},
+            {{0x33U}, 9U}
+        };
+        const zbtc_transaction missing_spend = {
+            1U, missing_inputs, 2U, valid_outputs, 1U, 0U
+        };
+
+        assert(zbtc_utxo_set_init(&set, storage, 4U));
+        assert(zbtc_utxo_set_add(&set, first_id, 0U, UINT64_C(30000000)));
+        assert(zbtc_utxo_set_add(&set, second_id, 1U, UINT64_C(20000000)));
+
+        assert(!zbtc_utxo_apply_transaction(&set, &missing_spend, result_id));
+        assert(set.count == 2U);
+        assert(zbtc_utxo_set_find(&set, first_id, 0U, &position));
+        assert(zbtc_utxo_set_find(&set, second_id, 1U, &position));
+
+        assert(zbtc_utxo_apply_transaction(&set, &valid_spend, result_id));
+        assert(set.count == 1U);
+        assert(zbtc_utxo_set_find(&set, result_id, 0U, &position));
+        assert(set.entries[position].amount == UINT64_C(45000000));
+        assert(!zbtc_utxo_set_find(&set, first_id, 0U, &position));
+        assert(!zbtc_utxo_set_find(&set, second_id, 1U, &position));
+
+        {
+            const zbtc_tx_input overspend_inputs[1] = {{{0x44U}, 0U}};
+            const zbtc_tx_output overspend_outputs[1] = {
+                {UINT64_C(46000000), {script, sizeof(script)}}
+            };
+            const zbtc_transaction overspend = {
+                1U, overspend_inputs, 1U, overspend_outputs, 1U, 0U
+            };
+            assert(!zbtc_utxo_apply_transaction(&set, &overspend, first_id));
+            assert(set.count == 1U);
+            assert(zbtc_utxo_set_find(&set, result_id, 0U, &position));
+        }
+        (void)missing_id;
+    }
     return 0;
 }
